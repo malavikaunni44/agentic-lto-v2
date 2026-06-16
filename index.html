@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>p44 LTO — Agent Stand-Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{height:100%;width:100%}
+body{font-family:'Google Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#F9FAFB;color:#202124;-webkit-font-smoothing:antialiased;overflow:hidden}
+#root{display:flex;flex-direction:column}
+
+/* ── Gmail chrome ── */
+.g-shell{display:flex;flex-direction:column;height:100vh}
+.g-topbar{height:64px;background:#F9FAFB;display:flex;align-items:center;padding:0 16px;gap:16px;flex-shrink:0}
+.g-search{flex:1;max-width:720px;display:flex;align-items:center;gap:12px;background:#EAF0FB;border-radius:24px;padding:0 20px;height:46px}
+.g-search input{flex:1;border:none;background:transparent;font-size:16px;color:#202124;outline:none;font-family:inherit}
+.g-topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.g-icon-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;background:none;color:#444746;font-size:22px}
+.g-avatar{width:32px;height:32px;border-radius:50%;background:#A142F4;color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:pointer}
+.g-body{display:flex;flex:1;overflow:hidden}
+.g-sidebar{width:256px;flex-shrink:0;overflow-y:auto;padding:8px 0}
+.g-compose{display:flex;align-items:center;gap:12px;margin:4px 16px 8px;padding:16px 24px 16px 20px;background:#C2E7FF;border-radius:16px;cursor:pointer;font-size:14px;font-weight:600;color:#001D35;border:none;width:calc(100% - 32px)}
+.nav-item{display:flex;align-items:center;gap:16px;padding:4px 16px 4px 20px;border-radius:0 20px 20px 0;cursor:pointer;font-size:14px;color:#444746;height:32px;margin-right:16px}
+.nav-item.active{background:#D3E3FD;color:#001D35;font-weight:600}
+.nav-badge{margin-left:auto;font-size:12px;font-weight:700;color:#001D35}
+.nav-section{padding:12px 20px 4px;font-size:12px;font-weight:600;color:#444746;letter-spacing:0.3px;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.g-list{width:340px;flex-shrink:0;border-right:1px solid #E0E0E0;display:flex;flex-direction:column;overflow:hidden}
+.g-list-toolbar{padding:8px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #E0E0E0;flex-shrink:0}
+.g-list-inner{overflow-y:auto;flex:1}
+.erow{padding:8px 16px;cursor:pointer;border-bottom:1px solid #F1F3F4;display:flex;gap:12px;align-items:flex-start;transition:background 0.1s}
+.erow:hover{background:#F1F3F4;box-shadow:0 1px 2px rgba(0,0,0,0.1)}
+.erow.active{background:#D3E3FD}
+.erow.unread .esender{font-weight:700;color:#202124}
+.erow.unread .esubj{font-weight:700;color:#202124}
+.erow.unread{background:#fff}
+.esender{font-size:14px;color:#444746;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.esubj{font-size:14px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#444746}
+.eprev{font-size:13px;color:#5F6368;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emeta{text-align:right;flex-shrink:0;font-size:12px;color:#5F6368;padding-top:2px}
+.emeta.bold{font-weight:700;color:#202124}
+.etag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:0.3px;margin-bottom:3px}
+.tag-red{background:#FCE8E6;color:#C5221F}
+.tag-blue{background:#E8F0FE;color:#1967D2}
+.tag-green{background:#E6F4EA;color:#137333}
+.tag-gray{background:#F1F3F4;color:#5F6368}
+.g-reading{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.r-toolbar{padding:8px 16px;display:flex;align-items:center;gap:4px;border-bottom:1px solid #E0E0E0;flex-shrink:0}
+.r-body{flex:1;overflow-y:auto;padding:24px 32px}
+.p44-email{max-width:600px;margin:0 auto;background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,0.12);overflow:hidden}
+.r-subj-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;max-width:600px;margin:0 auto 16px}
+.r-subj{font-size:22px;font-weight:400;color:#202124}
+.r-from{display:flex;align-items:center;gap:10px;max-width:600px;margin:0 auto 20px}
+.from-av{width:36px;height:36px;border-radius:50%;background:#1A73E8;color:white;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0}
+.from-name{font-size:14px;font-weight:600;color:#202124}
+.from-email{font-size:13px;color:#5F6368}
+.from-time{margin-left:auto;font-size:13px;color:#5F6368;flex-shrink:0}
+.p44-hdr{background:#0A0A2E;padding:0;position:relative;overflow:hidden}
+.p44-hdr-top{display:flex;align-items:center;justify-content:space-between;padding:20px 32px 0}
+.p44-hdr-body{padding:20px 32px 28px;position:relative;z-index:1}
+.p44-hdr-title{color:white;font-size:22px;font-weight:600;letter-spacing:-0.4px;margin-bottom:4px;line-height:1.3}
+.p44-hdr-date{color:rgba(255,255,255,0.5);font-size:13px;display:flex;align-items:center;gap:6px}
+.p44-body{padding:32px 32px 28px}
+.p44-cta{display:block;text-align:center;color:white;text-decoration:none;padding:15px 24px;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:0.1px;background:#4F4CF3;border:none;cursor:pointer;width:100%;font-family:inherit}
+.p44-cta:hover{background:#3836D4}
+.p44-footer{padding:24px 32px;background:#F8F9FA;border-top:1px solid #E0E0E0}
+.p44-flinks{display:flex;gap:16px}
+.p44-flinks a{font-size:12px;color:#80868B;text-decoration:none}
+
+/* ── Dashboard (Inter font) ── */
+.db-root{font-family:'Inter',sans-serif}
+
+/* ── Animations ── */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.35}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useMemo } = React;
+
+// ── Tokens ────────────────────────────────────────────────────────────────────
+const c = {
+  nav:'#0E0C6A', primary:'#4F4CF3', primaryLight:'#e8ebff', primaryMid:'#C7D2FE', primaryDark:'#3836d4',
+  bg:'#f9fafb', surface:'#FFFFFF',
+  text1:'#030712', text2:'#374151', text3:'#6b7280', text4:'#9ca3af',
+  border:'#e5e7eb', borderMd:'#d1d5db',
+  success:'#047857', successLight:'#ecfdf5', successMid:'#a7f3d0',
+  warning:'#ba7500', warningLight:'#fef3c7', warningMid:'#fde68a',
+  error:'#b91c1c', errorLight:'#fef2f2',
+};
+
+const NAV_SVG = `<svg width="52" height="100%" viewBox="0 0 52 1080" fill="none" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0)"><rect width="52" height="1080" fill="#0E0C6A"/><g clip-path="url(#clip1)"><path d="M38.9897 39.168L40 37.04V26.944L38.9737 24.816L27.6197 16H24.1879L12.9943 24.832L12 26.944V37.072L13.0103 39.184L24.1879 47.984L27.6197 48L38.9897 39.168ZM13.732 25.728L24.9255 16.912C25.0404 16.8165 25.1705 16.7408 25.3104 16.688V27.12C25.1019 27.184 21.8786 29.712 21.0767 30.336L22.0229 31.088L25.3746 28.384H26.433L29.8328 31.088L30.7789 30.32C30.1856 29.872 26.7056 27.168 26.4811 27.104V16.688C26.6317 16.746 26.7723 16.827 26.8981 16.928L38.252 25.744L38.3001 25.792L29.8488 32.608L29.6403 32.768L26.433 35.344H25.3746L22.52 33.008L22.3918 32.912L19.2486 30.32L13.6838 25.776L13.732 25.728ZM24.9095 47.072L13.732 38.272C13.6585 38.2067 13.5889 38.1373 13.5235 38.064L19.3288 33.344L18.3826 32.576L13.1707 36.848V26.928C13.1683 26.9054 13.174 26.8828 13.1867 26.864C13.1867 26.864 15.7045 28.896 18.4307 31.104C19.6976 32.128 21.0126 33.184 22.1672 34.096C23.9152 35.504 25.2463 36.544 25.3265 36.576V47.296C25.175 47.2473 25.0337 47.1713 24.9095 47.072ZM26.4811 36.592C26.5773 36.56 28.2932 35.216 30.4261 33.52C31.6128 32.576 32.9439 31.52 34.1787 30.544C36.6804 28.56 38.8293 26.864 38.8293 26.864C38.8331 26.891 38.8384 26.9177 38.8454 26.944V36.848L33.5052 32.544L32.575 33.296L38.4765 38.048C38.4164 38.121 38.3522 38.1904 38.2841 38.256L26.9141 47.088C26.7935 47.1839 26.6581 47.2595 26.5132 47.312V36.592H26.4811Z" fill="white"/></g><path d="M31.4304 98.4705C31.4746 98.3586 31.6324 98.3586 31.6765 98.4705L32.491 100.533C32.5045 100.567 32.5311 100.595 32.5652 100.608L34.6287 101.422C34.7401 101.466 34.7403 101.625 34.6287 101.669L32.5652 102.482C32.5312 102.496 32.5045 102.522 32.491 102.556L31.6765 104.62C31.6322 104.731 31.4747 104.731 31.4304 104.62L30.617 102.556C30.6035 102.522 30.5759 102.496 30.5418 102.482L28.4793 101.669C28.3674 101.625 28.3674 101.466 28.4793 101.422L30.5418 100.608C30.5759 100.595 30.6035 100.567 30.617 100.533L31.4304 98.4705ZM23.2078 90.0428C23.4285 89.4832 24.2205 89.4832 24.4412 90.0428L25.8484 93.6102C25.9158 93.7808 26.0508 93.9159 26.2215 93.9832L29.7888 95.3904C30.3481 95.6112 30.3482 96.4031 29.7888 96.6238L26.2215 98.0301C26.0507 98.0975 25.9158 98.2333 25.8484 98.4041L24.4412 101.971C24.2203 102.53 23.4287 102.53 23.2078 101.971L21.8006 98.4041C21.7332 98.2333 21.5983 98.0975 21.4275 98.0301L17.8601 96.6238C17.3008 96.4031 17.3009 95.6112 17.8601 95.3904L21.4275 93.9832C21.5982 93.9159 21.7331 93.7808 21.8006 93.6102L23.2078 90.0428ZM31.4304 87.3836C31.4746 87.2719 31.6323 87.2719 31.6765 87.3836L32.491 89.4471C32.5045 89.481 32.5313 89.5079 32.5652 89.5213L34.6287 90.3348C34.7402 90.379 34.7402 90.5376 34.6287 90.5818L32.5652 91.3953C32.5311 91.4088 32.5045 91.4364 32.491 91.4705L31.6765 93.533C31.6323 93.6447 31.4746 93.6448 31.4304 93.533L30.617 91.4705C30.6035 91.4363 30.5759 91.4088 30.5418 91.3953L28.4793 90.5818C28.3674 90.5377 28.3674 90.3789 28.4793 90.3348L30.5418 89.5213C30.5759 89.5078 30.6035 89.4811 30.617 89.4471L31.4304 87.3836Z" fill="white" fill-opacity="0.6"/><path d="M31.8333 140.167V141.833H28.5V140.167H31.8333ZM23.5 140.167V145.167H20.1667V140.167H23.5ZM31.8333 146.833V151.833H28.5V146.833H31.8333ZM23.5 150.167V151.833H20.1667V150.167H23.5ZM33.5 138.5H26.8333V143.5H33.5V138.5ZM25.1667 138.5H18.5V146.833H25.1667V138.5ZM33.5 145.167H26.8333V153.5H33.5V145.167ZM25.1667 148.5H18.5V153.5H25.1667V148.5Z" fill="white" fill-opacity="0.6"/><path d="M29.8916 186.941C31.0333 187.716 31.8333 188.766 31.8333 190.166V192.666H35.1666V190.166C35.1666 188.35 32.1916 187.275 29.8916 186.941Z" fill="white" fill-opacity="0.6"/><path d="M28.4999 186C30.3416 186 31.8333 184.508 31.8333 182.666C31.8333 180.825 30.3416 179.333 28.4999 179.333C28.1083 179.333 27.7416 179.416 27.3916 179.533C28.0833 180.391 28.4999 181.483 28.4999 182.666C28.4999 183.85 28.0833 184.941 27.3916 185.8C27.7416 185.916 28.1083 186 28.4999 186Z" fill="white" fill-opacity="0.6"/><path d="M23.4999 186C25.3416 186 26.8333 184.508 26.8333 182.666C26.8333 180.825 25.3416 179.333 23.4999 179.333C21.6583 179.333 20.1666 180.825 20.1666 182.666C20.1666 184.508 21.6583 186 23.4999 186ZM23.4999 181C24.4166 181 25.1666 181.75 25.1666 182.666C25.1666 183.583 24.4166 184.333 23.4999 184.333C22.5833 184.333 21.8333 183.583 21.8333 182.666C21.8333 181.75 22.5833 181 23.4999 181Z" fill="white" fill-opacity="0.6"/><path d="M23.4999 186.833C21.2749 186.833 16.8333 187.95 16.8333 190.166V192.666H30.1666V190.166C30.1666 187.95 25.7249 186.833 23.4999 186.833ZM28.4999 191H18.4999V190.175C18.6666 189.575 21.2499 188.5 23.4999 188.5C25.7499 188.5 28.3333 189.575 28.4999 190.166V191Z" fill="white" fill-opacity="0.6"/><path d="M8 216C8 211.582 11.5817 208 16 208H36C40.4183 208 44 211.582 44 216V236C44 240.418 40.4183 244 36 244H16C11.5817 244 8 240.418 8 236V216Z" fill="white" fill-opacity="0.2"/><path d="M31.8333 228.65V221.833C31.8333 219.992 30.3417 218.5 28.5 218.5C26.6583 218.5 25.1667 219.992 25.1667 221.833V230.167C25.1667 231.083 24.4167 231.833 23.5 231.833C22.5833 231.833 21.8333 231.083 21.8333 230.167V223.35C22.8 223 23.5 222.083 23.5 221C23.5 219.617 22.3833 218.5 21 218.5C19.6167 218.5 18.5 219.617 18.5 221C18.5 222.083 19.2 223 20.1667 223.35V230.167C20.1667 232.008 21.6583 233.5 23.5 233.5C25.3417 233.5 26.8333 232.008 26.8333 230.167V221.833C26.8333 220.917 27.5833 220.167 28.5 220.167C29.4167 220.167 30.1667 220.917 30.1667 221.833V228.65C29.2 228.992 28.5 229.908 28.5 231C28.5 232.383 29.6167 233.5 31 233.5C32.3833 233.5 33.5 232.383 33.5 231C33.5 229.917 32.8 229 31.8333 228.65Z" fill="white"/><path d="M25.9999 261.417C29.1583 261.417 31.9749 263.192 33.3499 266C31.9749 268.808 29.1666 270.583 25.9999 270.583C22.8333 270.583 20.0249 268.808 18.6499 266C20.0249 263.192 22.8416 261.417 25.9999 261.417ZM25.9999 259.75C21.8333 259.75 18.2749 262.342 16.8333 266C18.2749 269.658 21.8333 272.25 25.9999 272.25C30.1666 272.25 33.7249 269.658 35.1666 266C33.7249 262.342 30.1666 259.75 25.9999 259.75ZM25.9999 263.917C27.1499 263.917 28.0833 264.85 28.0833 266C28.0833 267.15 27.1499 268.083 25.9999 268.083C24.8499 268.083 23.9166 267.15 23.9166 266C23.9166 264.85 24.8499 263.917 25.9999 263.917ZM25.9999 262.25C23.9333 262.25 22.2499 263.933 22.2499 266C22.2499 268.067 23.9333 269.75 25.9999 269.75C28.0666 269.75 29.7499 268.067 29.7499 266C29.7499 263.933 28.0666 262.25 25.9999 262.25Z" fill="white" fill-opacity="0.6"/><path d="M26.0001 297.667C21.4001 297.667 17.6667 301.4 17.6667 306C17.6667 310.6 21.4001 314.334 26.0001 314.334C30.6001 314.334 34.3334 310.6 34.3334 306C34.3334 301.4 30.6001 297.667 26.0001 297.667ZM32.6084 305.167H26.8334V299.392C29.8417 299.767 32.2334 302.159 32.6084 305.167ZM19.3334 306C19.3334 302.609 21.8834 299.8 25.1667 299.392V312.609C21.8834 312.2 19.3334 309.392 19.3334 306ZM26.8334 312.609V306.834H32.6084C32.2334 309.842 29.8417 312.234 26.8334 312.609Z" fill="white" fill-opacity="0.6"/><path d="M23.5 350.167H21.8333V344.333H23.5V350.167ZM26.8333 350.167H25.1667V341.833H26.8333V350.167ZM30.1667 350.167H28.5V346.833H30.1667V350.167ZM31.8333 351.833H20.1667V340.167H31.8333V351.833ZM31.8333 338.5H20.1667C19.25 338.5 18.5 339.25 18.5 340.167V351.833C18.5 352.75 19.25 353.5 20.1667 353.5H31.8333C32.75 353.5 33.5 352.75 33.5 351.833V340.167C33.5 339.25 32.75 338.5 31.8333 338.5Z" fill="white" fill-opacity="0.6"/><g clip-path="url(#clip2)"><path d="M33.5 381.834C32.1167 381.834 31 382.95 31 384.334C31 384.392 31 384.45 31.0083 384.509L29.3167 385.075C28.7833 384.067 27.8 383.334 26.6333 383.142V381.342C27.7 381.059 28.5 380.084 28.5 378.917C28.5 377.534 27.3833 376.417 26 376.417C24.6167 376.417 23.5 377.534 23.5 378.917C23.5 380.084 24.3 381.059 25.375 381.342V383.142C24.2083 383.334 23.225 384.067 22.6917 385.075L20.9917 384.509C21 384.45 21 384.392 21 384.334C21 382.95 19.8833 381.834 18.5 381.834C17.1167 381.834 16 382.95 16 384.334C16 385.717 17.1167 386.834 18.5 386.834C19.3833 386.834 20.15 386.375 20.6 385.692L22.2917 386.259C22.125 387.334 22.4333 388.475 23.2 389.334L22.025 390.809C21.7083 390.659 21.3667 390.584 21 390.584C19.6167 390.584 18.5 391.7 18.5 393.084C18.5 394.467 19.6167 395.584 21 395.584C22.3833 395.584 23.5 394.467 23.5 393.084C23.5 392.517 23.3167 392 23 391.584L24.175 390.109C25.3083 390.742 26.6917 390.734 27.8167 390.109L28.9917 391.584C28.6833 392 28.5 392.517 28.5 393.084C28.5 394.467 29.6167 395.584 31 395.584C32.3833 395.584 33.5 394.467 33.5 393.084C33.5 391.7 32.3833 390.584 31 390.584C30.6333 390.584 30.2917 390.659 29.975 390.8L28.8 389.325C29.575 388.459 29.875 387.325 29.7083 386.25L31.4 385.684C31.8417 386.367 32.6167 386.825 33.5 386.825C34.8833 386.825 36 385.709 36 384.325C36 382.942 34.8833 381.834 33.5 381.834ZM18.5 385.167C18.0417 385.167 17.6667 384.792 17.6667 384.334C17.6667 383.875 18.0417 383.5 18.5 383.5C18.9583 383.5 19.3333 383.875 19.3333 384.334C19.3333 384.792 18.9583 385.167 18.5 385.167ZM21 393.917C20.5417 393.917 20.1667 393.542 20.1667 393.084C20.1667 392.625 20.5417 392.25 21 392.25C21.4583 392.25 21.8333 392.625 21.8333 393.084C21.8333 393.542 21.4583 393.917 21 393.917ZM25.1667 378.917C25.1667 378.459 25.5417 378.084 26 378.084C26.4583 378.084 26.8333 378.459 26.8333 378.917C26.8333 379.375 26.4583 379.75 26 379.75C25.5417 379.75 25.1667 379.375 25.1667 378.917ZM26 388.917C24.85 388.917 23.9167 387.984 23.9167 386.834C23.9167 385.684 24.85 384.75 26 384.75C27.15 384.75 28.0833 385.684 28.0833 386.834C28.0833 387.984 27.15 388.917 26 388.917ZM31 392.25C31.4583 392.25 31.8333 392.625 31.8333 393.084C31.8333 393.542 31.4583 393.917 31 393.917C30.5417 393.917 30.1667 393.542 30.1667 393.084C30.1667 392.625 30.5417 392.25 31 392.25ZM33.5 385.167C33.0417 385.167 32.6667 384.792 32.6667 384.334C32.6667 383.875 33.0417 383.5 33.5 383.5C33.9583 383.5 34.3333 383.875 34.3333 384.334C34.3333 384.792 33.9583 385.167 33.5 385.167Z" fill="white" fill-opacity="0.6"/></g><path d="M26.0001 417.667C21.4001 417.667 17.6667 421.4 17.6667 426C17.6667 430.6 21.4001 434.334 26.0001 434.334C30.6001 434.334 34.3334 430.6 34.3334 426C34.3334 421.4 30.6001 417.667 26.0001 417.667ZM19.3334 426C19.3334 425.492 19.4001 424.992 19.5084 424.517L23.4917 428.5V429.334C23.4917 430.25 24.2417 431 25.1584 431V432.609C21.8834 432.192 19.3334 429.392 19.3334 426ZM30.9084 430.5C30.6917 429.825 30.0751 429.334 29.3251 429.334H28.4917V426.834C28.4917 426.375 28.1167 426 27.6584 426H22.6584V424.334H24.3251C24.7834 424.334 25.1584 423.959 25.1584 423.5V421.834H26.8251C27.7417 421.834 28.4917 421.084 28.4917 420.167V419.825C30.9334 420.809 32.6667 423.209 32.6667 426C32.6667 427.734 31.9917 429.317 30.9084 430.5Z" fill="white" fill-opacity="0.6"/><path d="M33.4999 458.5H18.4999C17.5833 458.5 16.8333 459.25 16.8333 460.167V470.167C16.8333 471.083 17.5833 471.833 18.4999 471.833H22.6666V473.5H29.3333V471.833H33.4999C34.4166 471.833 35.1666 471.083 35.1666 470.167V460.167C35.1666 459.25 34.4166 458.5 33.4999 458.5ZM33.4999 470.167H18.4999V460.167H33.4999V470.167ZM31.8333 462.667H22.6666V464.333H31.8333V462.667ZM31.8333 466H22.6666V467.667H31.8333V466ZM21.8333 462.667H20.1666V464.333H21.8333V462.667ZM21.8333 466H20.1666V467.667H21.8333V466Z" fill="white" fill-opacity="0.6"/><path d="M18.1702 504.639C18.1702 500.489 21.3368 497.806 24.8368 497.806C28.1702 497.806 31.2035 500.239 31.4785 504.056H33.4118C33.7868 504.056 33.9702 504.506 33.7035 504.764L30.9618 507.506C30.7952 507.672 30.5368 507.672 30.3702 507.506L27.6285 504.764C27.3702 504.506 27.5535 504.056 27.9202 504.056H29.8035C29.5452 501.339 27.4452 499.472 24.8368 499.472C22.0452 499.472 19.8368 501.614 19.8368 504.639C19.8368 506.589 21.4618 509.172 24.8368 512.256C25.3702 511.764 25.8618 511.289 26.3118 510.831C26.1702 510.547 26.0868 510.231 26.0868 509.897C26.0868 508.747 27.0202 507.814 28.1702 507.814C29.3202 507.814 30.2535 508.747 30.2535 509.897C30.2535 511.047 29.3202 511.972 28.1702 511.972C27.9702 511.972 27.7785 511.947 27.5952 511.889C26.9452 512.572 26.2035 513.272 25.3868 513.989C25.0702 514.264 24.5952 514.264 24.2785 513.989C20.2118 510.406 18.1702 507.289 18.1702 504.639Z" fill="white" fill-opacity="0.6"/><path d="M19.3333 548.5C18.875 548.5 18.5 548.875 18.5 549.333V551.833C18.5 552.75 19.25 553.5 20.1667 553.5H22.6667C23.125 553.5 23.5 553.125 23.5 552.667C23.5 552.208 23.125 551.833 22.6667 551.833H21C20.5417 551.833 20.1667 551.458 20.1667 551V549.333C20.1667 548.875 19.7917 548.5 19.3333 548.5ZM20.1667 541C20.1667 540.542 20.5417 540.167 21 540.167H22.6667C23.125 540.167 23.5 539.792 23.5 539.333C23.5 538.875 23.125 538.5 22.6667 538.5H20.1667C19.25 538.5 18.5 539.25 18.5 540.167V542.667C18.5 543.125 18.875 543.5 19.3333 543.5C19.7917 543.5 20.1667 543.125 20.1667 542.667V541ZM31.8333 538.5H29.3333C28.875 538.5 28.5 538.875 28.5 539.333C28.5 539.792 28.875 540.167 29.3333 540.167H31C31.4583 540.167 31.8333 540.542 31.8333 541V542.667C31.8333 543.125 32.2083 543.5 32.6667 543.5C33.125 543.5 33.5 543.125 33.5 542.667V540.167C33.5 539.25 32.75 538.5 31.8333 538.5ZM31.8333 551C31.8333 551.458 31.4583 551.833 31 551.833H29.3333C28.875 551.833 28.5 552.208 28.5 552.667C28.5 553.125 28.875 553.5 29.3333 553.5H31.8333C32.75 553.5 33.5 552.75 33.5 551.833V549.333C33.5 548.875 33.125 548.5 32.6667 548.5C32.2083 548.5 31.8333 548.875 31.8333 549.333V551ZM26 543.5C24.6167 543.5 23.5 544.617 23.5 546C23.5 547.383 24.6167 548.5 26 548.5C27.3833 548.5 28.5 547.383 28.5 546C28.5 544.617 27.3833 543.5 26 543.5Z" fill="white" fill-opacity="0.6"/><path d="M29.3333 586.834H26.8333C26.375 586.834 26 587.209 26 587.667V590.167C26 590.625 26.375 591 26.8333 591H29.3333C29.7917 591 30.1667 590.625 30.1667 590.167V587.667C30.1667 587.209 29.7917 586.834 29.3333 586.834ZM29.3333 578.5V579.334H22.6667V578.5C22.6667 578.042 22.2917 577.667 21.8333 577.667C21.375 577.667 21 578.042 21 578.5V579.334H20.1667C19.2417 579.334 18.5083 580.084 18.5083 581L18.5 592.667C18.5 593.584 19.2417 594.334 20.1667 594.334H31.8333C32.75 594.334 33.5 593.584 33.5 592.667V581C33.5 580.084 32.75 579.334 31.8333 579.334H31V578.5C31 578.042 30.625 577.667 30.1667 577.667C29.7083 577.667 29.3333 578.042 29.3333 578.5ZM31 592.667H21C20.5417 592.667 20.1667 592.292 20.1667 591.834V583.5H31.8333V591.834C31.8333 592.292 31.4583 592.667 31 592.667Z" fill="white" fill-opacity="0.6"/><path d="M26.0001 935.667C21.4001 935.667 17.6667 939.4 17.6667 944C17.6667 948.6 21.4001 952.334 26.0001 952.334C30.6001 952.334 34.3334 948.6 34.3334 944C34.3334 939.4 30.6001 935.667 26.0001 935.667ZM26.0001 950.667C22.3251 950.667 19.3334 947.675 19.3334 944C19.3334 940.325 22.3251 937.334 26.0001 937.334C29.6751 937.334 32.6667 940.325 32.6667 944C32.6667 947.675 29.6751 950.667 26.0001 950.667ZM25.1667 947.334H26.8334V949H25.1667V947.334ZM26.5084 939.034C24.7917 938.784 23.2751 939.842 22.8167 941.359C22.6667 941.842 23.0334 942.334 23.5417 942.334H23.7084C24.0501 942.334 24.3251 942.092 24.4417 941.775C24.7084 941.034 25.5001 940.525 26.3584 940.709C27.1501 940.875 27.7334 941.65 27.6667 942.459C27.5834 943.575 26.3167 943.817 25.6251 944.859C25.6251 944.867 25.6167 944.867 25.6167 944.875C25.6084 944.892 25.6001 944.9 25.5917 944.917C25.5167 945.042 25.4417 945.184 25.3834 945.334C25.3751 945.359 25.3584 945.375 25.3501 945.4C25.3417 945.417 25.3417 945.434 25.3334 945.459C25.2334 945.742 25.1667 946.084 25.1667 946.5H26.8334C26.8334 946.15 26.9251 945.859 27.0667 945.609C27.0834 945.584 27.0917 945.559 27.1084 945.534C27.1751 945.417 27.2584 945.309 27.3417 945.209C27.3501 945.2 27.3584 945.184 27.3667 945.175C27.4501 945.075 27.5417 944.984 27.6417 944.892C28.4417 944.134 29.5251 943.517 29.3001 941.925C29.1001 940.475 27.9584 939.25 26.5084 939.034Z" fill="white" fill-opacity="0.6"/><path d="M32.1935 984.817C32.2268 984.55 32.2518 984.284 32.2518 984C32.2518 983.717 32.2268 983.45 32.1935 983.184L33.9518 981.809C34.1102 981.684 34.1518 981.459 34.0518 981.275L32.3852 978.392C32.3102 978.259 32.1685 978.184 32.0185 978.184C31.9685 978.184 31.9185 978.192 31.8768 978.209L29.8018 979.042C29.3685 978.709 28.9018 978.434 28.3935 978.225L28.0768 976.017C28.0518 975.817 27.8768 975.667 27.6685 975.667H24.3352C24.1268 975.667 23.9518 975.817 23.9268 976.017L23.6102 978.225C23.1018 978.434 22.6352 978.717 22.2018 979.042L20.1268 978.209C20.0768 978.192 20.0268 978.184 19.9768 978.184C19.8352 978.184 19.6935 978.259 19.6185 978.392L17.9518 981.275C17.8435 981.459 17.8935 981.684 18.0518 981.809L19.8102 983.184C19.7768 983.45 19.7518 983.725 19.7518 984C19.7518 984.275 19.7768 984.55 19.8102 984.817L18.0518 986.192C17.8935 986.317 17.8518 986.542 17.9518 986.725L19.6185 989.609C19.6935 989.742 19.8352 989.817 19.9852 989.817C20.0352 989.817 20.0852 989.809 20.1268 989.792L22.2018 988.959C22.6352 989.292 23.1018 989.567 23.6102 989.775L23.9268 991.984C23.9518 992.184 24.1268 992.334 24.3352 992.334H27.6685C27.8768 992.334 28.0518 992.184 28.0768 991.984L28.3935 989.775C28.9018 989.567 29.3685 989.284 29.8018 988.959L31.8768 989.792C31.9268 989.809 31.9768 989.817 32.0268 989.817C32.1685 989.817 32.3102 989.742 32.3852 989.609L34.0518 986.725C34.1518 986.542 34.1102 986.317 33.9518 986.192L32.1935 984.817ZM30.5435 983.392C30.5768 983.65 30.5852 983.825 30.5852 984C30.5852 984.175 30.5685 984.359 30.5435 984.609L30.4268 985.55L31.1685 986.134L32.0685 986.834L31.4852 987.842L30.4268 987.417L29.5602 987.067L28.8102 987.634C28.4518 987.9 28.1102 988.1 27.7685 988.242L26.8852 988.6L26.7518 989.542L26.5852 990.667H25.4185L25.1268 988.6L24.2435 988.242C23.8852 988.092 23.5518 987.9 23.2185 987.65L22.4602 987.067L21.5768 987.425L20.5185 987.85L19.9352 986.842L20.8352 986.142L21.5768 985.559L21.4602 984.617C21.4352 984.359 21.4185 984.167 21.4185 984C21.4185 983.834 21.4352 983.642 21.4602 983.392L21.5768 982.45L20.8352 981.867L19.9352 981.167L20.5185 980.159L21.5768 980.584L22.4435 980.934L23.1935 980.367C23.5518 980.1 23.8935 979.9 24.2352 979.759L25.1185 979.4L25.2518 978.459L25.4185 977.334H26.5768L26.8685 979.4L27.7518 979.759C28.1102 979.909 28.4435 980.1 28.7768 980.35L29.5352 980.934L30.4185 980.575L31.4768 980.15L32.0602 981.159L31.1685 981.867L30.4268 982.45L30.5435 983.392ZM26.0018 980.667C24.1602 980.667 22.6685 982.159 22.6685 984C22.6685 985.842 24.1602 987.334 26.0018 987.334C27.8435 987.334 29.3352 985.842 29.3352 984C29.3352 982.159 27.8435 980.667 26.0018 980.667ZM26.0018 985.667C25.0852 985.667 24.3352 984.917 24.3352 984C24.3352 983.084 25.0852 982.334 26.0018 982.334C26.9185 982.334 27.6685 983.084 27.6685 984C27.6685 984.917 26.9185 985.667 26.0018 985.667Z" fill="white" fill-opacity="0.6"/><path d="M0 1016V1017H52V1016V1015H0V1016Z" fill="white" fill-opacity="0.1"/><circle cx="26" cy="1048" r="18" fill="white" fill-opacity="0.1"/><path d="M16.8172 1044.36V1042.82H24.9408V1044.36H21.7938V1053H19.9643V1044.36H16.8172ZM34.7341 1042.82V1053H33.0934L28.2959 1046.06H28.2113V1053H26.3669V1042.82H28.0174L32.8101 1049.76H32.8995V1042.82H34.7341Z" fill="white" fill-opacity="0.6"/></g><defs><clipPath id="clip0"><rect width="52" height="1080" fill="white"/></clipPath><clipPath id="clip1"><rect width="28" height="32" fill="white" transform="translate(12 16)"/></clipPath><clipPath id="clip2"><rect width="20" height="20" fill="white" transform="translate(16 376)"/></clipPath></defs></svg>`;
+
+// ── Data ──────────────────────────────────────────────────────────────────────
+const DECISION = {
+  lane:'Shanghai → Rotterdam',
+  desc:'Rotterdam dwell has spiked to 8.2 days — upcoming departures on this lane are projected to arrive 6 days late. Act before the next departure window closes.',
+  p44Days:34, planDays:28, gapDays:6, riskK:380, containers:260,
+  currentRisk:'Rotterdam dwell at 8.2 days — vessels waiting 8+ days to unload. Upcoming departures will absorb this delay if bookings are not shifted now.',
+  recDays:30, daysSaved:4,
+  recNote:'Antwerp — running normally, vessels unload in ~5 days. Shift upcoming bookings here before the next departure window closes.',
+  costPerContainer:540, rerouteCostK:140, netSavingK:240,
+  autoLimit:500, overLimit:40,
+};
+
+const ALL_WORKFLOWS = [
+  { id:'w1', type:'Agent-spawned', icon:'anchor',        iconColor:'#8587d4', iconBg:'#eef0fe', name:'Europe port congestion response',     status:'active',    triggered:'Rotterdam dwell spike — 8.2d', createdAt:'08:09 today',   actions:41, systems:['Ports','Carrier','SAP'] },
+  { id:'w2', type:'Agent-spawned', icon:'warning_amber', iconColor:'#8587d4', iconBg:'#eef0fe', name:'Colombo port strike mitigation',        status:'active',    triggered:'Labor strike — port closed',    createdAt:'04:12 today',   actions:26, systems:['Ports','Routes','Carrier'] },
+  { id:'w3', type:'Always-on',     icon:'route',         iconColor:'#8587d4', iconBg:'#eef0fe', name:'Cape of Good Hope routing monitor',     status:'active',    triggered:'Running 47 days',               createdAt:'Running 47d',   actions:7,  systems:['Routes','Carrier'] },
+  { id:'w4', type:'Always-on',     icon:'water',         iconColor:'#8587d4', iconBg:'#eef0fe', name:'Panama Canal capacity watch',           status:'active',    triggered:'Running 23 days',               createdAt:'Running 23d',   actions:4,  systems:['Ports','Routes'] },
+  { id:'w5', type:'Always-on',     icon:'speed',         iconColor:'#8587d4', iconBg:'#eef0fe', name:'Carrier performance benchmarking',      status:'completed', triggered:'Weekly reliability scoring',    createdAt:'Yesterday 23:00', actions:14, systems:['Carrier','TMS'] },
+  { id:'w6', type:'Agent-spawned', icon:'anchor',        iconColor:'#8587d4', iconBg:'#eef0fe', name:'Felixstowe dwell anomaly',              status:'completed', triggered:'Dwell elevated to 6.1d (+2.1d)', createdAt:'Today 05:44', actions:8,  systems:['Ports','SAP','Carrier'] },
+  { id:'w7', type:'Always-on',     icon:'water',         iconColor:'#8587d4', iconBg:'#eef0fe', name:'Rhine water level monitor',             status:'completed', triggered:'Levels returned to 2.1m at Kaub', createdAt:'Today 07:15', actions:3,  systems:['Ports','Routes'] },
+];
+
+const ACTIVE_WF_DETAIL = {
+  w1: { agents:5, lanes:3, load:'510 TEU', log:[
+    {done:true,  text:'Rotterdam dwell elevated — 8.2 days, +3.7d above baseline. Upcoming departures flagged as exposed.', system:'Ports',   time:'08:09 am'},
+    {done:true,  text:'Modelled 3 alternative discharge ports for upcoming bookings: Antwerp, Hamburg, Bremerhaven', system:'Routes', time:'08:01 am'},
+    {done:true,  text:'Antwerp selected — saves 4.5 days at +$210/TEU, Maersk AE1 slot confirmed for upcoming departures', system:'Carrier', time:'06:14 am'},
+    {done:true,  text:'510 TEU of upcoming volume reallocated across 3 bookings — pre-arrival documentation filed', system:'SAP', time:'06:02 am'},
+    {done:true,  text:'DC teams and procurement notified — revised arrival windows updated in system', system:'SAP', time:'05:58 am'},
+    {done:false, text:'Monitoring Hamburg + Bremerhaven slot availability as contingency for remaining exposed volume…', system:'Carrier', time:null},
+  ]},
+  w2: { agents:8, lanes:4, load:'240 TEU', log:[
+    {done:true,  text:'Colombo port closure confirmed — labor strike commenced 03:40 am', system:'Ports',   time:'04:12 am'},
+    {done:true,  text:'Strike scope assessed — all container operations suspended indefinitely', system:'Ports', time:'04:22 am'},
+    {done:true,  text:'Singapore identified as nearest viable contingency hub (+1.8 days transit)', system:'Routes',  time:'04:31 am'},
+    {done:true,  text:'MSC RITA confirmed — Singapore loop has capacity for 240 TEU', system:'Carrier', time:'04:48 am'},
+    {done:true,  text:'4 shipments flagged for rebooking — booking requests submitted to MSC', system:'Carrier', time:'05:10 am'},
+    {done:false, text:'Awaiting MSC booking confirmation — monitoring Colombo strike for resolution…', system:'Carrier', time:null},
+  ]},
+  w3: { agents:1, lanes:8, load:'8 lanes', log:[
+    {done:true,  text:'Suez risk elevated — Houthi activity intensified near Bab el-Mandeb strait', system:'Intel',   time:'07:52 am'},
+    {done:true,  text:'8 Asia–Europe lanes assessed for Suez vs Cape routing impact', system:'Routes', time:'07:40 am'},
+    {done:true,  text:'Cape cost differential updated: +$380/TEU, +14 transit days vs Suez', system:'Routes',  time:'06:00 am'},
+    {done:true,  text:'MSC and Hapag-Lloyd confirmed Cape capacity for Jun–Jul bookings', system:'Carrier', time:'05:30 am'},
+    {done:false, text:'Monitoring Jun–Jul slot availability across 3 carriers — will flag if tightening…', system:'Carrier', time:null},
+  ]},
+  w4: { agents:1, lanes:2, load:'2 lanes', log:[
+    {done:true,  text:'Gatun Lake at 26.4m — restricted draft transit in effect since May 3', system:'Ports',   time:'09:01 am'},
+    {done:true,  text:'Neopanamax slots reduced 20% — 4 of 7 daily transits affected through June', system:'Ports', time:'08:45 am'},
+    {done:true,  text:'2 transpacific lanes flagged: LA → Hamburg and Houston → Antwerp at risk', system:'Routes', time:'08:00 am'},
+    {done:false, text:'Evaluating Suez Canal as alternative for LA → Hamburg lane — cost modelling in progress…', system:'Routes',  time:null},
+  ]},
+};
+
+const COMPLETED_DETAIL = {
+  w5:'Weekly reliability scores updated across 6 contracted carriers. Evergreen dropped to 71% on-time — flagged for review. Maersk and CMA CGM both above 88%.',
+  w6:'Dwell elevated to 6.1 days (+2.1d), root cause: customs backlog. 3 upcoming departures shifted to Tilbury — $12k incremental rebooking cost, saved 2.4 days per booking.',
+  w7:'Levels returned to navigable threshold (2.1m at Kaub). Inland barge services resumed — no further action needed.',
+};
+
+// ── Icon helper ───────────────────────────────────────────────────────────────
+const MI = ({ name, size=16, color='currentColor', outlined=false }) => (
+  <span className={outlined ? 'material-icons-outlined' : 'material-icons'}
+    style={{ fontSize:size, color, lineHeight:1, userSelect:'none', flexShrink:0, display:'inline-block' }}>
+    {name}
+  </span>
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SCREEN 1 — EMAIL
+// ─────────────────────────────────────────────────────────────────────────────
+function P44LogoWhite() {
+  return (
+    <svg width="104" height="36" viewBox="0 0 104 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M5.12195 10.4844H6.30732C8.34146 10.4844 9.36585 11.4795 9.36585 13.4844V23.9478C9.36585 25.9234 8.34146 26.9039 6.30732 26.9039H5.12195C4.02439 26.9039 3.32195 26.4648 3.02927 25.5868V31.5575H0V10.4844H3.02927V11.8014C3.32195 10.9234 4.02439 10.4844 5.12195 10.4844ZM6.32195 23.4795V13.9234C6.32195 13.5136 6.24878 13.2502 6.11707 13.1332C5.98537 13.0161 5.70732 12.9429 5.3122 12.9429H4.12683C3.71707 12.9429 3.43903 13.0307 3.26342 13.2063C3.10244 13.3819 3.01463 13.6893 3.01463 14.1136V23.26C3.01463 23.6844 3.10244 23.9917 3.26342 24.1673C3.43903 24.3429 3.71707 24.4307 4.12683 24.4307H5.3122C5.72195 24.4307 5.98537 24.3722 6.11707 24.2405C6.26342 24.138 6.32195 23.8746 6.32195 23.4795Z" fill="white"/>
+      <path d="M16.4485 10.4531H17.1217V13.0726H15.9071C14.5022 13.0726 13.7851 13.9068 13.7851 15.5604V26.9019H10.7559V10.4824H13.7851V12.5019C13.9607 11.9165 14.2827 11.4336 14.751 11.0385C15.2193 10.6434 15.7754 10.4531 16.4485 10.4531Z" fill="white"/>
+      <path d="M21.3661 10.4844H24.9661C27.0588 10.4844 28.0978 11.4795 28.0978 13.4844V23.9478C28.0978 25.9234 27.0588 26.9039 24.9661 26.9039H21.3661C19.3027 26.9039 18.2783 25.9088 18.2783 23.9478V13.4844C18.2783 11.4795 19.3027 10.4844 21.3661 10.4844ZM25.0978 23.5088V13.8795C25.0978 13.4697 25.0247 13.2063 24.893 13.0746C24.7612 12.9429 24.4832 12.8697 24.0881 12.8697H22.2442C21.8344 12.8697 21.571 12.9429 21.4539 13.0746C21.3222 13.2063 21.2637 13.4844 21.2637 13.8795V23.5088C21.2637 23.9185 21.3222 24.1819 21.4539 24.3136C21.571 24.4454 21.8344 24.5185 22.2442 24.5185H24.0881C24.4978 24.5185 24.7612 24.4454 24.893 24.3136C25.0247 24.1819 25.0978 23.9185 25.0978 23.5088Z" fill="white"/>
+      <path d="M29.6488 28.1916V10.4843H32.6781V28.5867C32.6781 30.5623 31.6391 31.5428 29.5464 31.5428H28.0244V29.1574H28.6244C29.0342 29.1574 29.2976 29.0843 29.4293 28.9526C29.5756 28.8208 29.6488 28.5721 29.6488 28.1916ZM29.5756 7.35255V4.36719H32.7367V7.36719L29.5756 7.35255Z" fill="white"/>
+      <path d="M37.3466 10.4844H40.6393C42.7466 10.4844 43.8002 11.4795 43.8002 13.4844V19.6454H37.1709V23.5527C37.1709 23.9332 37.2441 24.1966 37.3758 24.3283C37.5075 24.46 37.7856 24.5332 38.1807 24.5332H39.7319C40.1417 24.5332 40.4051 24.46 40.5368 24.3283C40.6685 24.1966 40.7417 23.9185 40.7417 23.5234V22.1771H43.6978V23.9478C43.6978 25.9234 42.6588 26.9039 40.5661 26.9039H37.3319C35.2392 26.9039 34.2002 25.9088 34.2002 23.9478V13.4844C34.2148 11.4795 35.2685 10.4844 37.3466 10.4844ZM37.1856 17.421H40.8149V13.8502C40.8149 13.4697 40.7563 13.2063 40.6246 13.0746C40.4929 12.9429 40.2441 12.8697 39.8344 12.8697H38.1807C37.7709 12.8697 37.5075 12.9429 37.3758 13.0746C37.2441 13.2063 37.1709 13.4697 37.1709 13.8502L37.1856 17.421Z" fill="white"/>
+      <path d="M54.8491 15.6649H51.8491V13.9088C51.8491 13.499 51.7759 13.2356 51.6442 13.1185C51.5125 13.0014 51.2345 12.9283 50.8393 12.9283H49.3906C48.9808 12.9283 48.7174 12.9868 48.5857 13.1185C48.454 13.2502 48.3808 13.499 48.3808 13.9088V23.4649C48.3808 23.8746 48.454 24.138 48.5857 24.2551C48.7174 24.3722 48.9954 24.4454 49.3906 24.4454H50.8393C51.2491 24.4454 51.5125 24.3868 51.6442 24.2551C51.7759 24.138 51.8491 23.8746 51.8491 23.4649V21.7234H54.8491V23.9478C54.8491 25.9234 53.7954 26.9039 51.6881 26.9039H48.4833C46.4052 26.9039 45.3516 25.9088 45.3516 23.9478V13.4844C45.3516 11.4941 46.3906 10.4844 48.4833 10.4844H51.6881C53.7954 10.4844 54.8491 11.4795 54.8491 13.4844V15.6649Z" fill="white"/>
+      <path d="M62.9855 12.9412H60.7172V23.346C60.7172 23.7558 60.7757 24.0192 60.9074 24.1363C61.0245 24.2533 61.2879 24.3265 61.6977 24.3265H62.9708V26.9168H60.8196C58.7123 26.9168 57.6586 25.9216 57.6586 23.9607V12.9558H56.1074V10.4826H57.6586V7.6875H60.7172V10.4826H62.9708L62.9855 12.9412Z" fill="white"/>
+      <path d="M92.1516 5.85854C89.0198 2.72683 84.8638 1 80.4296 1C75.9955 1 71.8394 2.72683 68.7077 5.85854C62.2394 12.3268 62.2394 22.8342 68.7077 29.3024C75.1174 35.7122 85.5223 35.7707 92.0052 29.4488C92.0491 29.4049 92.1077 29.3463 92.1516 29.3024C95.2833 26.1707 97.0101 22 97.0101 17.5805C97.0101 13.161 95.2833 8.99025 92.1516 5.85854ZM79.7711 22.2049H77.8394V26.9171H74.8394V22.2049H67.4345V19.3512L71.8979 7.67317H74.9711L70.4052 19.3805H74.8247V14.8146H77.8394V19.3805H79.7711V22.2049ZM91.2003 22.2049V26.9171H88.1857V22.2049H80.7955V19.3512L85.2589 7.67317H88.332L83.7662 19.3805H88.1857V14.8146H91.2003V19.3805H93.132V22.1902L91.2003 22.2049Z" fill="white"/>
+    </svg>
+  );
+}
+
+function EmailScreen({ onCTA }) {
+  return (
+    <div className="g-shell" style={{ animation:'fadeIn 0.3s ease' }}>
+      {/* Top bar */}
+      <div className="g-topbar">
+        <div style={{ display:'flex', alignItems:'center', gap:4, marginRight:8 }}>
+          <svg viewBox="0 0 92 30" fill="none" width="92" height="30">
+            <path d="M4 7.5C4 5.567 5.567 4 7.5 4h17C26.433 4 28 5.567 28 7.5v15C28 24.433 26.433 26 24.5 26h-17C5.567 26 4 24.433 4 22.5v-15z" fill="#EA4335"/>
+            <path d="M4 7.5L16 17.5 28 7.5" stroke="white" strokeWidth="2.5" fill="none"/>
+            <text x="34" y="22" fontFamily="'Product Sans',Arial,sans-serif" fontSize="22" fill="#5F6368" fontWeight="400">Gmail</text>
+          </svg>
+        </div>
+        <div className="g-search">
+          <span className="material-icons" style={{ fontSize:20, color:'#444746' }}>search</span>
+          <input type="text" placeholder="Search mail" defaultValue="p44 lead time optimization" readOnly />
+          <span className="material-icons" style={{ fontSize:20, color:'#444746' }}>tune</span>
+        </div>
+        <div className="g-topbar-right">
+          <button className="g-icon-btn"><span className="material-icons" style={{ fontSize:22 }}>help_outline</span></button>
+          <button className="g-icon-btn"><span className="material-icons" style={{ fontSize:22 }}>settings</span></button>
+          <button className="g-icon-btn"><span className="material-icons" style={{ fontSize:22 }}>apps</span></button>
+          <div className="g-avatar">B</div>
+        </div>
+      </div>
+
+      <div className="g-body">
+        {/* Sidebar */}
+        <div className="g-sidebar">
+          <button className="g-compose">
+            <span className="material-icons">edit</span> Compose
+          </button>
+          <div className="nav-item active"><span className="material-icons">inbox</span>Inbox<span className="nav-badge">3</span></div>
+          <div className="nav-item"><span className="material-icons-outlined">star_border</span>Starred</div>
+          <div className="nav-item"><span className="material-icons-outlined">schedule</span>Snoozed</div>
+          <div className="nav-item"><span className="material-icons-outlined">send</span>Sent</div>
+          <div className="nav-item"><span className="material-icons-outlined">description</span>Drafts<span className="nav-badge" style={{ color:'#B91C1C' }}>2</span></div>
+          <div className="nav-item"><span className="material-icons-outlined">expand_more</span>More</div>
+          <div className="nav-section">Labels <span className="material-icons" style={{ fontSize:16 }}>add</span></div>
+          <div className="nav-item"><span className="material-icons" style={{ color:'#EA4335', fontSize:18 }}>label</span>p44 Alerts</div>
+          <div className="nav-item"><span className="material-icons" style={{ color:'#F4B400', fontSize:18 }}>label</span>Supply Chain</div>
+        </div>
+
+        {/* Email list */}
+        <div className="g-list">
+          <div className="g-list-toolbar">
+            <input type="checkbox" style={{ width:16, height:16 }} />
+            <button className="g-icon-btn" style={{ width:32, height:32 }}><span className="material-icons" style={{ fontSize:18 }}>refresh</span></button>
+            <button className="g-icon-btn" style={{ width:32, height:32 }}><span className="material-icons" style={{ fontSize:18 }}>more_vert</span></button>
+            <span style={{ marginLeft:'auto', fontSize:13, color:'#5F6368' }}>1–50 of 312</span>
+          </div>
+          <div className="g-list-inner">
+            <div className="erow unread active">
+              <div style={{ width:20, paddingTop:2, flexShrink:0 }}><input type="checkbox" style={{ width:14, height:14 }} /></div>
+              <span className="material-icons" style={{ color:'#F4B400', fontSize:18, flexShrink:0, paddingTop:2 }}>star</span>
+              <div style={{ flex:1, minWidth:0 }}>
+                <div className="esender">p44 Lead Time Optimization</div>
+                <span className="etag tag-red">ACTION NEEDED</span>
+                <div className="esubj">1 decision needs your approval</div>
+                <div className="eprev">3 upcoming departures on Shanghai → Rotterdam are exposed — agent has a plan, needs your sign-off</div>
+              </div>
+              <div className="emeta bold">9:04 am</div>
+            </div>
+            {[
+              { sender:'Salesforce', subj:'Q2 pipeline update — 3 deals closing this week', prev:'Hi Bhavita, your pipeline has 3 deals moving to close stage...', time:'8:51 am', unread:true },
+              { sender:'Stefan Müller', subj:'Re: Q2 carrier contract renewals', prev:'Thanks Bhavita — I\'ll loop in the procurement team before EOD', time:'Yesterday' },
+              { sender:'Maersk Notifications', subj:'AE7 schedule update — Hamburg ETA revised', prev:'Vessel EMMA MAERSK ETA Hamburg revised from Apr 28 to May 2...', time:'Yesterday', tag:'Carrier', tagCls:'tag-gray' },
+              { sender:'Priya Nair, Aiko Tanaka +2', subj:'Weekly S&OP sync — notes Apr 25', prev:'Hi all, attaching the notes from today\'s S&OP. Key callouts: Rotterdam...', time:'Friday' },
+              { sender:'CMA CGM Alerts', subj:'Booking confirmation — BKG-2026-04182', prev:'Your booking for Shanghai → Rotterdam has been confirmed', time:'Friday', tag:'Operational', tagCls:'tag-blue' },
+              { sender:'p44 Lead Time Optimization', subj:'6 lanes updated automatically overnight', prev:'Ho Chi Minh → Felixstowe, Vung Tau → Rotterdam and 4 others — all within policy', time:'Thursday', tag:'Auto-resolved', tagCls:'tag-green' },
+            ].map((r, i) => (
+              <div key={i} className={`erow${r.unread ? ' unread' : ''}`}>
+                <div style={{ width:20, paddingTop:2, flexShrink:0 }}><input type="checkbox" style={{ width:14, height:14 }} /></div>
+                <span className="material-icons" style={{ color:'#BDC1C6', fontSize:18, flexShrink:0, paddingTop:2 }}>star_border</span>
+                <div style={{ flex:1, minWidth:0 }}>
+                  <div className="esender">{r.sender}</div>
+                  {r.tag && <span className={`etag ${r.tagCls}`}>{r.tag}</span>}
+                  <div className="esubj">{r.subj}</div>
+                  <div className="eprev">{r.prev}</div>
+                </div>
+                <div className={`emeta${r.unread ? ' bold' : ''}`}>{r.time}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Reading pane */}
+        <div className="g-reading">
+          <div className="r-toolbar">
+            <button className="g-icon-btn"><span className="material-icons" style={{ fontSize:20 }}>arrow_back</span></button>
+            <button className="g-icon-btn"><span className="material-icons" style={{ fontSize:20 }}>archive</span></button>
+            <button className="g-icon-btn"><span className="material-icons" style={{ fontSize:20 }}>delete</span></button>
+            <button className="g-icon-btn"><span className="material-icons" style={{ fontSize:20 }}>mail</span></button>
+            <div style={{ marginLeft:'auto', display:'flex', alignItems:'center', gap:4 }}>
+              <span style={{ fontSize:13, color:'#5F6368' }}>1 of 3</span>
+              <button className="g-icon-btn"><span className="material-icons" style={{ fontSize:20 }}>chevron_left</span></button>
+              <button className="g-icon-btn"><span className="material-icons" style={{ fontSize:20 }}>chevron_right</span></button>
+            </div>
+          </div>
+          <div className="r-body">
+            <div className="r-subj-row">
+              <div className="r-subj">1 decision needs your approval</div>
+              <div style={{ display:'flex', gap:8, marginTop:6 }}>
+                <button className="g-icon-btn"><span className="material-icons-outlined" style={{ fontSize:20 }}>star_border</span></button>
+                <button className="g-icon-btn"><span className="material-icons" style={{ fontSize:20 }}>more_vert</span></button>
+              </div>
+            </div>
+            <div className="r-from">
+              <div className="from-av">p</div>
+              <div>
+                <div className="from-name">p44 Lead Time Optimization <span style={{ fontWeight:400, color:'#5F6368' }}>&lt;lto-alerts@project44.com&gt;</span></div>
+                <div className="from-email">to bhavita@adidas.com</div>
+              </div>
+              <div className="from-time">Today, 9:04 am</div>
+            </div>
+
+            {/* p44 email card */}
+            <div className="p44-email">
+              <div className="p44-hdr">
+                <div className="p44-hdr-top">
+                  <P44LogoWhite />
+                  <span style={{ color:'rgba(255,255,255,0.4)', fontSize:12, fontWeight:500, letterSpacing:'0.3px' }}>ADIDAS</span>
+                </div>
+                <div className="p44-hdr-body">
+                  <div className="p44-hdr-title">Lead Time Optimization<br/>— action required</div>
+                  <div className="p44-hdr-date"><span>Apr 29, 2026</span></div>
+                </div>
+              </div>
+
+              <div className="p44-body">
+                <div style={{ border:'1.5px solid #FECACA', borderRadius:10, overflow:'hidden', marginBottom:28 }}>
+                  <div style={{ background:'#FFF5F5', padding:'20px 24px 16px', borderBottom:'1px solid #FECACA' }}>
+                    <div style={{ fontSize:11, fontWeight:700, color:'#B91C1C', letterSpacing:'0.7px', textTransform:'uppercase', marginBottom:8 }}>Action needed · Rotterdam congestion</div>
+                    <div style={{ fontSize:22, fontWeight:700, color:'#202124', letterSpacing:'-0.5px', marginBottom:4 }}>Shanghai → Rotterdam</div>
+                    <div style={{ fontSize:14, color:'#5F6368', lineHeight:1.5 }}>Upcoming departures on this lane are projected <strong style={{ color:'#B91C1C' }}>6 days late</strong> — Rotterdam dwell spiked. The agent has identified exposed bookings and has a plan ready.</div>
+                  </div>
+                  <div style={{ background:'#fff', padding:'20px 24px 24px' }}>
+                    <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:20 }}>
+                      <span style={{ fontSize:11, color:'#80868B' }}>Risk if you don't act</span>
+                      <span style={{ fontSize:26, fontWeight:700, color:'#B91C1C', letterSpacing:'-1px' }}>$380k</span>
+                      <span style={{ fontSize:11, color:'#80868B' }}>in retailer penalties &amp; markdowns</span>
+                    </div>
+                    <button className="p44-cta" onClick={onCTA}>
+                      See what the agent recommends →
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p44-footer">
+                <div style={{ fontSize:12, color:'#80868B', lineHeight:1.6, marginBottom:10 }}>
+                  This is a notification-only email. For assistance, <a href="#" style={{ color:'#1967D2', textDecoration:'none' }}>contact support</a>
+                </div>
+                <div className="p44-flinks">
+                  <a href="#">Help Centre</a><a href="#">Terms</a><a href="#">Privacy</a><a href="#">Unsubscribe</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SCREEN 2 — DECISION SPOTLIGHT
+// ─────────────────────────────────────────────────────────────────────────────
+function DecisionModal({ onApprove, onClose }) {
+  const [state, setState] = useState('idle');
+  const d = DECISION;
+
+  return (
+    <div style={{
+      position:'fixed', inset:0, zIndex:200,
+      background:'rgba(3,7,18,0.5)',
+      display:'flex', alignItems:'center', justifyContent:'center',
+      padding:24,
+      backdropFilter:'blur(4px)',
+      animation:'fadeIn 0.2s ease',
+    }}>
+      <div style={{
+        background:'#fff', borderRadius:16,
+        boxShadow:'0px 8px 48px rgba(56,54,212,0.18), 0px 0px 1px rgba(56,54,212,0.35)',
+        width:'100%', maxWidth:480,
+        fontFamily:"'Inter',sans-serif",
+        animation:'fadeUp 0.25s ease',
+      }}>
+
+        {/* ── Header ── */}
+        <div style={{ padding:'16px 20px', borderBottom:'1px solid #e5e7eb', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+          <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+            <span style={{ width:7, height:7, borderRadius:'50%', background:'#4F4CF3', display:'inline-block', flexShrink:0 }} />
+            <span style={{ fontSize:13, fontWeight:600, color:'#030712' }}>Decision needs your approval</span>
+          </div>
+          <button onClick={onClose} style={{ background:'none', border:'none', cursor:'pointer', color:'#9ca3af', fontSize:20, lineHeight:1, padding:4 }}>×</button>
+        </div>
+
+        <div style={{ padding:'24px 24px 20px' }}>
+
+          {/* ── Lane + context pill row ── */}
+          <div style={{ marginBottom:20 }}>
+            <div style={{ fontSize:22, fontWeight:700, color:'#030712', letterSpacing:'-0.025em', marginBottom:10 }}>{d.lane}</div>
+            <div style={{ display:'flex', alignItems:'center', gap:6, flexWrap:'wrap' }}>
+              {[
+                { text:`+${d.gapDays} days late`, color:'#B91C1C', bg:'#FFF5F5', border:'#FECACA' },
+                { text:`${d.containers} TEU exposed`, color:'#92400E', bg:'#FFFBEB', border:'#FDE68A' },
+                { text:'Antwerp slot confirmed', color:'#065F46', bg:'#F0FDF4', border:'#BBF7D0' },
+              ].map(({ text, color, bg, border }) => (
+                <span key={text} style={{ fontSize:12, fontWeight:500, color, background:bg, border:`1px solid ${border}`, padding:'3px 10px', borderRadius:99 }}>{text}</span>
+              ))}
+            </div>
+          </div>
+
+          {/* ── The one comparison that matters ── */}
+          <div style={{ display:'grid', gridTemplateColumns:'1fr auto 1fr', gap:0, marginBottom:20, background:'#F9FAFB', borderRadius:12, overflow:'hidden', border:'1px solid #e5e7eb' }}>
+            {/* Left: cost of waiting */}
+            <div style={{ padding:'20px 20px 18px', textAlign:'center' }}>
+              <div style={{ fontSize:11, fontWeight:600, color:'#9ca3af', textTransform:'uppercase', letterSpacing:'0.07em', marginBottom:8 }}>If you wait</div>
+              <div style={{ fontSize:38, fontWeight:800, color:'#B91C1C', letterSpacing:'-0.03em', lineHeight:1 }}>${d.riskK}k</div>
+              <div style={{ fontSize:11, color:'#9ca3af', marginTop:6 }}>retailer penalties + markdowns</div>
+            </div>
+            {/* Divider with VS */}
+            <div style={{ display:'flex', alignItems:'center', justifyContent:'center', width:32, borderLeft:'1px solid #e5e7eb', borderRight:'1px solid #e5e7eb' }}>
+              <span style={{ fontSize:10, fontWeight:700, color:'#9ca3af', letterSpacing:'0.05em' }}>VS</span>
+            </div>
+            {/* Right: cost of acting */}
+            <div style={{ padding:'20px 20px 18px', textAlign:'center', background:'#fff' }}>
+              <div style={{ fontSize:11, fontWeight:600, color:'#065F46', textTransform:'uppercase', letterSpacing:'0.07em', marginBottom:8 }}>If you approve</div>
+              <div style={{ fontSize:38, fontWeight:800, color:'#047857', letterSpacing:'-0.03em', lineHeight:1 }}>${d.rerouteCostK}k</div>
+              <div style={{ fontSize:11, color:'#9ca3af', marginTop:6 }}>rebooking cost · saves ~${d.netSavingK}k net</div>
+            </div>
+          </div>
+
+          {/* ── Agent context — one line ── */}
+          <div style={{ fontSize:13, color:'#374151', lineHeight:'1.6', marginBottom:6 }}>
+            Agent will shift upcoming bookings via <strong>Antwerp</strong> — {d.daysSaved} days faster, +${d.costPerContainer}/container.
+          </div>
+
+          {/* ── Why it stopped ── */}
+          <div style={{ fontSize:12, color:'#9ca3af', marginBottom:20 }}>
+            ${d.overLimit} over your ${d.autoLimit} auto-approve limit — paused for your sign-off.
+          </div>
+
+          {/* ── CTAs ── */}
+          {state === 'idle' && (
+            <div style={{ display:'flex', gap:10 }}>
+              <button
+                onClick={() => { setState('approved'); setTimeout(onApprove, 900); }}
+                style={{ flex:1, height:44, background:'#4F4CF3', color:'#fff', border:'none', borderRadius:8, cursor:'pointer', fontSize:14, fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center', gap:8, fontFamily:"'Inter',sans-serif", boxShadow:'0px 4px 16px -8px rgba(56,54,212,0.4), 0px 0px 1px rgba(56,54,212,0.5)' }}
+              >
+                <MI name="check" size={15} color="#fff" /> Approve booking shift
+              </button>
+              <button
+                onClick={onClose}
+                style={{ height:44, padding:'0 18px', background:'none', color:'#6b7280', border:'1px solid #e5e7eb', borderRadius:8, cursor:'pointer', fontSize:14, fontWeight:500, fontFamily:"'Inter',sans-serif" }}
+              >Decline</button>
+            </div>
+          )}
+          {state === 'approved' && (
+            <div style={{ padding:'14px 16px', borderRadius:10, background:'#ecfdf5', border:'1px solid #a7f3d0', display:'flex', alignItems:'center', gap:12, animation:'fadeUp 0.3s ease' }}>
+              <MI name="check_circle" size={20} color="#047857" />
+              <div>
+                <div style={{ fontSize:13, fontWeight:700, color:'#030712' }}>Approved — handed off to TMS agent</div>
+                <div style={{ fontSize:12, color:'#6b7280', marginTop:2 }}>Shifting upcoming bookings via Antwerp · SAP updated · DC teams notified</div>
+              </div>
+            </div>
+          )}
+
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SCREEN 3 — STAND-UP DASHBOARD
+// ─────────────────────────────────────────────────────────────────────────────
+function Tag({ label }) {
+  const isSpawned = label === 'Agent-spawned';
+  return (
+    <span style={{
+      fontSize:10, fontWeight:600, padding:'2px 8px', borderRadius:99, whiteSpace:'nowrap', letterSpacing:'0.02em',
+      color:      isSpawned ? '#4F4CF3'   : c.text3,
+      background: isSpawned ? '#eef0fe'   : 'transparent',
+      border:     isSpawned ? '1px solid #d4d7f9' : `1px solid ${c.borderMd}`,
+    }}>
+      {label}
+    </span>
+  );
+}
+
+function WorkflowRow({ wf, onOpenDrawer }) {
+  const detail = ACTIVE_WF_DETAIL[wf.id];
+  const [liveCount, setLiveCount] = useState(wf.actions);
+  useEffect(() => {
+    if (wf.status !== 'active') return;
+    const t = setInterval(() => setLiveCount(v => v+1), 5000 + Math.random()*4000);
+    return () => clearInterval(t);
+  }, []);
+
+  const isSpawned = wf.type === 'Agent-spawned';
+  const dotColor = wf.status === 'completed' ? c.success : isSpawned ? c.primary : c.success;
+  const dotGlow  = wf.status === 'completed' ? c.successLight : isSpawned ? c.primaryLight : c.successLight;
+
+  // Inline stat chips shown on the card
+  const chips = detail
+    ? [ `${detail.lanes} lane${detail.lanes !== 1 ? 's' : ''}`, detail.load, `${liveCount} actions${wf.status === 'active' ? ' today' : ' taken'}` ]
+    : wf.status === 'completed'
+      ? [ `${liveCount} actions taken` ]
+      : [];
+
+  // Latest action — last log entry (in-progress if exists, else last done)
+  const latestEntry = detail?.log
+    ? (detail.log.find(e => !e.done) ?? detail.log[detail.log.length - 1])
+    : null;
+
+  return (
+    <div style={{ background:c.surface, border:'none', borderRadius:12, overflow:'hidden', boxShadow:'0px 4px 16px -8px rgba(61,58,180,0.16), 0px 0px 1px 0px rgba(61,58,180,0.5)' }}>
+
+      {/* ── Top section: icon + content ── */}
+      <div style={{ padding:'16px 24px 16px 24px', display:'flex', alignItems:'flex-start', gap:14 }}>
+        <div style={{ width:36, height:36, borderRadius:9, flexShrink:0, marginTop:1, background:wf.iconBg, display:'flex', alignItems:'center', justifyContent:'center' }}>
+          <MI name={wf.icon} size={18} color={wf.iconColor} />
+        </div>
+        <div style={{ flex:1, minWidth:0 }}>
+          {/* Row 1: status dot + name + type badge */}
+          <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:5 }}>
+            {wf.status === 'completed'
+              ? <MI name="check_circle" size={13} color={c.success} />
+              : <span style={{ width:7, height:7, borderRadius:'50%', background:dotColor, boxShadow:`0 0 0 2.5px ${dotGlow}`, animation:'pulse 2.2s ease-in-out infinite', display:'inline-block', flexShrink:0 }} />
+            }
+            <span style={{ fontSize:13, fontWeight:600, color:c.text1 }}>{wf.name}</span>
+            <Tag label={wf.type} />
+          </div>
+          {/* Row 2: trigger context */}
+          <div style={{ fontSize:12, color:c.text3, marginBottom: chips.length ? 10 : 0 }}>{wf.triggered}</div>
+          {/* Row 3: stat chips */}
+          {chips.length > 0 && (
+            <div style={{ display:'flex', alignItems:'center', gap:6, flexWrap:'wrap' }}>
+              {chips.map(chip => (
+                <span key={chip} style={{ fontSize:11, fontWeight:500, color:c.text2, background:c.surface, border:`1px solid ${c.borderMd}`, padding:'2px 8px', borderRadius:99 }}>
+                  {chip}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── Bottom bar: latest action + view link (full-width) ── */}
+      <div style={{ borderTop:`1px solid ${c.border}`, padding:'9px 24px', display:'flex', alignItems:'center', gap:8 }}>
+        {latestEntry ? (
+          <>
+            {latestEntry.done
+              ? <MI name="check_circle" size={12} color={c.success} />
+              : <span style={{ width:12, height:12, borderRadius:'50%', flexShrink:0, border:'1.5px solid #dde0fb', borderTopColor:c.primary, animation:'spin 0.9s linear infinite', display:'inline-block' }} />
+            }
+            <span style={{ fontSize:11, color: latestEntry.done ? c.text3 : c.text2, fontWeight: latestEntry.done ? 400 : 500, flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+              {latestEntry.text}
+            </span>
+            <span style={{ fontSize:10, color:c.text4, flexShrink:0, whiteSpace:'nowrap', marginRight:16 }}>
+              {latestEntry.system}{latestEntry.time ? ` · ${latestEntry.time}` : ''}
+            </span>
+          </>
+        ) : (
+          <span style={{ flex:1 }} />
+        )}
+        <button
+          onClick={e => { e.stopPropagation(); onOpenDrawer(wf); }}
+          style={{ background:'none', border:'none', cursor:'pointer', padding:0, fontSize:12, fontWeight:500, color:c.text3, whiteSpace:'nowrap', fontFamily:"'Inter',sans-serif", display:'flex', alignItems:'center', gap:3, flexShrink:0, transition:'color 0.12s' }}
+          onMouseEnter={e => e.currentTarget.style.color = c.text1}
+          onMouseLeave={e => e.currentTarget.style.color = c.text3}
+        >
+          View agent activity →
+        </button>
+      </div>
+
+    </div>
+  );
+}
+
+// ── Activity Drawer ───────────────────────────────────────────────────────────
+function WorkflowDrawer({ wf, onClose }) {
+  const detail = ACTIVE_WF_DETAIL[wf.id];
+  const completedText = COMPLETED_DETAIL[wf.id];
+  const [liveCount, setLiveCount] = useState(wf.actions);
+  useEffect(() => {
+    if (wf.status !== 'active') return;
+    const t = setInterval(() => setLiveCount(v => v+1), 5000 + Math.random()*4000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Close on Escape
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const isSpawned = wf.type === 'Agent-spawned';
+  const dotColor = wf.status === 'completed' ? c.success : isSpawned ? c.primary : c.success;
+  const dotGlow  = wf.status === 'completed' ? c.successLight : isSpawned ? c.primaryLight : c.successLight;
+
+  const isActive = wf.status === 'active';
+
+  return (
+    <>
+      {/* Backdrop */}
+      <div onClick={onClose} style={{ position:'fixed', inset:0, zIndex:300, background:'rgba(3,7,18,0.25)', backdropFilter:'blur(2px)', animation:'fadeIn 0.18s ease' }} />
+
+      {/* Drawer panel */}
+      <div style={{
+        position:'fixed', top:0, right:0, bottom:0, zIndex:301,
+        width:500, background:'#fff',
+        boxShadow:'-8px 0 40px rgba(61,58,180,0.12)',
+        display:'flex', flexDirection:'column',
+        animation:'slideInRight 0.24s cubic-bezier(0.22,1,0.36,1)',
+      }}>
+
+        {/* Gradient top strip */}
+        <div style={{ height:3, background:'linear-gradient(90deg, #F472B6 0%, #C084FC 50%, #4F4CF3 100%)', flexShrink:0 }} />
+
+        {/* Header */}
+        <div style={{ padding:'20px 28px 18px', borderBottom:`1px solid ${c.border}`, flexShrink:0 }}>
+          <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:12, marginBottom:12 }}>
+            <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+              <div style={{ width:40, height:40, borderRadius:10, background:wf.iconBg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                <MI name={wf.icon} size={20} color={wf.iconColor} />
+              </div>
+              <div>
+                <div style={{ fontSize:15, fontWeight:700, color:c.text1, letterSpacing:'-0.01em' }}>{wf.name}</div>
+                <div style={{ fontSize:11, color:c.text4, marginTop:4, display:'flex', alignItems:'center', gap:6 }}>
+                  <Tag label={wf.type} />
+                  <span>·</span>
+                  {wf.status === 'completed'
+                    ? <span style={{ display:'flex', alignItems:'center', gap:4 }}><MI name="check_circle" size={11} color={c.success} /><span>Resolved {wf.createdAt}</span></span>
+                    : <span style={{ display:'flex', alignItems:'center', gap:4 }}><span style={{ width:6, height:6, borderRadius:'50%', background:dotColor, boxShadow:`0 0 0 2px ${dotGlow}`, display:'inline-block', animation:'pulse 2.2s ease-in-out infinite' }} /><span>Active since {wf.createdAt}</span></span>
+                  }
+                </div>
+              </div>
+            </div>
+            <button onClick={onClose} style={{ width:30, height:30, borderRadius:7, border:`1px solid ${c.border}`, background:'none', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+              <MI name="close" size={15} color={c.text4} outlined />
+            </button>
+          </div>
+          <div style={{ fontSize:13, color:c.text3, lineHeight:'1.5', padding:'10px 14px', background:c.bg, borderRadius:8, border:`1px solid ${c.border}` }}>
+            {wf.triggered}
+          </div>
+        </div>
+
+        {/* Stats row */}
+        {detail && (
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', borderBottom:`1px solid ${c.border}`, flexShrink:0 }}>
+            {[
+              { label:'Agents running', value: detail.agents },
+              { label:'Lanes affected', value: detail.lanes },
+              { label:'Exposed volume', value: detail.load },
+              { label: isActive ? 'Actions today' : 'Actions taken', value: liveCount },
+            ].map(({ label, value }, i, arr) => (
+              <div key={label} style={{ padding:'16px 0', textAlign:'center', borderRight: i<arr.length-1 ? `1px solid ${c.border}` : 'none' }}>
+                <div style={{ fontSize:20, fontWeight:700, color: i===arr.length-1 && isActive ? c.primary : c.text1, lineHeight:1, letterSpacing:'-0.02em' }}>{value}</div>
+                <div style={{ fontSize:10, color:c.text4, marginTop:5, letterSpacing:'0.02em' }}>{label}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Scrollable content */}
+        <div style={{ flex:1, overflowY:'auto', padding:'0 28px 32px' }}>
+
+          {/* Agent activity — timeline */}
+          {detail?.log && (
+            <>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'20px 0 14px' }}>
+                <span style={{ fontSize:11, fontWeight:700, color:c.text4, textTransform:'uppercase', letterSpacing:'0.07em' }}>Agent activity</span>
+                {isActive && (
+                  <span style={{ display:'flex', alignItems:'center', gap:5, fontSize:10, fontWeight:700, color:c.primary, background:'#eef0fe', border:'1px solid #d4d7f9', padding:'3px 9px', borderRadius:99 }}>
+                    <span style={{ width:5, height:5, borderRadius:'50%', background:c.primary, display:'inline-block', animation:'pulse 1.4s ease-in-out infinite' }} />
+                    LIVE
+                  </span>
+                )}
+              </div>
+
+              {/* Timeline */}
+              <div style={{ position:'relative' }}>
+                {/* Vertical line */}
+                <div style={{ position:'absolute', left:11, top:0, bottom:0, width:1, background:`linear-gradient(to bottom, ${c.border}, transparent)` }} />
+
+                {detail.log.map((e, i) => {
+                  const isInProgress = !e.done;
+                  return (
+                    <div key={i} style={{
+                      position:'relative', display:'flex', gap:16,
+                      paddingBottom: i < detail.log.length-1 ? 20 : 0,
+                    }}>
+                      {/* Timeline dot */}
+                      <div style={{ flexShrink:0, width:23, display:'flex', justifyContent:'center', paddingTop:1, zIndex:1 }}>
+                        {isInProgress ? (
+                          <div style={{ width:13, height:13, borderRadius:'50%', border:`2px solid ${c.primary}`, background:'#fff', display:'flex', alignItems:'center', justifyContent:'center', animation:'pulse 1.4s ease-in-out infinite', boxShadow:`0 0 0 3px #eef0fe` }}>
+                            <div style={{ width:5, height:5, borderRadius:'50%', background:c.primary }} />
+                          </div>
+                        ) : (
+                          <div style={{ width:13, height:13, borderRadius:'50%', background:c.successLight, border:`2px solid ${c.successMid}`, display:'flex', alignItems:'center', justifyContent:'center' }}>
+                            <div style={{ width:5, height:5, borderRadius:'50%', background:c.success }} />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Content */}
+                      <div style={{
+                        flex:1, padding:'10px 14px', borderRadius:10, marginBottom:0,
+                        background: isInProgress ? '#f5f6ff' : 'transparent',
+                        border: isInProgress ? `1px solid #dde0fb` : `1px solid transparent`,
+                      }}>
+                        <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:8 }}>
+                          <div style={{ fontSize:13, color: isInProgress ? c.text1 : c.text2, fontWeight: isInProgress ? 600 : 400, lineHeight:'1.45' }}>
+                            {e.text}
+                            {isInProgress && (
+                              <span style={{ display:'inline-flex', gap:2, marginLeft:6, verticalAlign:'middle' }}>
+                                {[0,1,2].map(d => (
+                                  <span key={d} style={{ width:3, height:3, borderRadius:'50%', background:c.primary, display:'inline-block', animation:`pulse 1.2s ease-in-out ${d*0.2}s infinite` }} />
+                                ))}
+                              </span>
+                            )}
+                          </div>
+                          {e.time && <span style={{ fontSize:10, color:c.text4, flexShrink:0, paddingTop:2 }}>{e.time}</span>}
+                        </div>
+                        <div style={{ fontSize:11, color: isInProgress ? '#8587d4' : c.text4, marginTop:4, fontWeight: isInProgress ? 500 : 400 }}>{e.system}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {/* Completed summary */}
+          {completedText && (
+            <>
+              <div style={{ fontSize:11, fontWeight:700, color:c.text4, textTransform:'uppercase', letterSpacing:'0.07em', padding:'20px 0 10px' }}>What happened</div>
+              <div style={{ fontSize:13, color:c.text2, lineHeight:'1.7', padding:'12px 14px', background:c.bg, borderRadius:8, border:`1px solid ${c.border}` }}>{completedText}</div>
+            </>
+          )}
+
+          {/* Systems */}
+          <div style={{ fontSize:11, fontWeight:700, color:c.text4, textTransform:'uppercase', letterSpacing:'0.07em', padding:'24px 0 10px' }}>Systems connected</div>
+          <div style={{ display:'flex', gap:7, flexWrap:'wrap' }}>
+            {wf.systems.map(s => (
+              <span key={s} style={{ fontSize:12, fontWeight:500, color:c.text2, background:c.surface, border:`1px solid ${c.borderMd}`, padding:'5px 12px', borderRadius:99 }}>{s}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ── Mo Page (Dashboard tab) ──────────────────────────────────────────────────
+function MoPage({ approvedLane }) {
+  const P0 = "Good morning Bhavita —";
+  const P1 = "While you were away, the agents handled 7 situations overnight. Felixstowe dwell — upcoming bookings shifted to Tilbury, 2.4 days saved per departure. Rhine water levels back to normal. Evergreen flagged at 71% on-time, marked for contract review.";
+  const P2 = `Two situations are still open: Rotterdam congestion — upcoming bookings shifting to Antwerp, 510 TEU of exposed volume being reallocated. Colombo strike — Singapore identified as contingency, rebooking underway before departure window closes.${approvedLane ? ' You approved the booking shift via Antwerp — TMS agent is executing.' : ''}`;
+
+  const [phase, setPhase]   = useState(0); // 0=idle 1=p0 2=p1 3=p2 4=done
+  const [p0c,   setP0c]     = useState(0);
+  const [p1c,   setP1c]     = useState(0);
+  const [p2c,   setP2c]     = useState(0);
+  const [showCards,   setShowCards]   = useState(false);
+  const [showPrompts, setShowPrompts] = useState(false);
+  const [inputVal,    setInputVal]    = useState('');
+
+  const p0W = P0.split(' ');
+  const p1W = P1.split(' ');
+  const p2W = P2.split(' ');
+
+  // Kick off typing after avatar settles
+  useEffect(() => {
+    const t = setTimeout(() => setPhase(1), 700);
+    return () => clearTimeout(t);
+  }, []);
+
+  // Word-by-word engine — re-runs whenever phase or any counter changes
+  useEffect(() => {
+    let words, count, setCount, nextPhase, gap;
+    if      (phase === 1) { words = p0W; count = p0c; setCount = setP0c; nextPhase = 2; gap = 100; }
+    else if (phase === 2) { words = p1W; count = p1c; setCount = setP1c; nextPhase = 3; gap = 220; }
+    else if (phase === 3) { words = p2W; count = p2c; setCount = setP2c; nextPhase = 4; gap = 0;   }
+    else return;
+
+    if (count >= words.length) {
+      const t = setTimeout(() => setPhase(nextPhase), gap);
+      return () => clearTimeout(t);
+    }
+
+    const word  = words[count];
+    const pause = /[.!?—]$/.test(word) ? 170 : word.endsWith(',') ? 75 : 34;
+    const t = setTimeout(() => setCount(v => v + 1), pause);
+    return () => clearTimeout(t);
+  }, [phase, p0c, p1c, p2c]);
+
+  // After all typing done — sequence cards then prompts
+  useEffect(() => {
+    if (phase !== 4) return;
+    const t1 = setTimeout(() => setShowCards(true),   450);
+    const t2 = setTimeout(() => setShowPrompts(true), 950);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [phase]);
+
+  const Cursor = () => (
+    <span style={{ display:'inline-block', width:2, height:'1em', background:c.primary, verticalAlign:'text-bottom', borderRadius:1, marginLeft:2, animation:'blink 0.85s step-end infinite' }} />
+  );
+
+  const SITUATIONS = [
+    { id:'w1', icon:'anchor',       color:c.primary,   bg:'#eef0fe', label:'Europe congestion',    sub:'Upcoming bookings shifting to Antwerp', stat:'510 TEU · 5 agents' },
+    { id:'w2', icon:'warning_amber',color:'#D97706',   bg:'#FEF3C7', label:'Colombo port strike',  sub:'Rebooking via Singapore underway',       stat:'240 TEU · 8 agents' },
+  ];
+
+  const PROMPTS = [
+    "What's the impact on Q2 retail deadlines?",
+    "Show me the Colombo rerouting options",
+    "Why did the agent pause on Rotterdam?",
+    "Which carriers are below threshold?",
+  ];
+
+  return (
+    <div style={{ flex:1, display:'flex', flexDirection:'column', minHeight:0, overflow:'hidden' }}>
+
+      {/* Scrollable chat area */}
+      <div style={{ flex:1, overflowY:'auto', padding:'48px 0 24px' }}>
+        <div style={{ maxWidth:960, margin:'0 auto', padding:'0 64px' }}>
+
+          {/* Mo + response */}
+          <div style={{ display:'flex', gap:16, marginBottom:32, animation:'fadeIn 0.45s ease' }}>
+
+            {/* Avatar */}
+            <div style={{ width:40, height:40, borderRadius:'50%', background:'linear-gradient(135deg, #4F4CF3 0%, #818CF8 100%)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, boxShadow:'0px 2px 10px rgba(79,76,243,0.32)', marginTop:2 }}>
+              <MI name="public" size={20} color="#fff" outlined />
+            </div>
+
+            {/* Text block */}
+            <div style={{ flex:1, minWidth:0 }}>
+              <div style={{ fontSize:12, fontWeight:600, marginBottom:12, display:'flex', alignItems:'center', gap:7 }}>
+                <span style={{ color:c.primary, fontWeight:700 }}>Mo</span>
+                <span style={{ color:c.text4 }}>·</span>
+                <span style={{ color:c.text4 }}>Just now</span>
+              </div>
+
+              {/* Greeting */}
+              {p0c > 0 && (
+                <div style={{ fontSize:23, fontWeight:700, color:c.text1, letterSpacing:'-0.022em', lineHeight:'1.3', marginBottom:16 }}>
+                  {p0W.slice(0, p0c).join(' ')}
+                  {phase === 1 && <Cursor />}
+                </div>
+              )}
+              {/* Idle cursor between phases */}
+              {phase === 1 && p0c >= p0W.length && p1c === 0 && (
+                <div style={{ fontSize:15, lineHeight:'1.75', marginBottom:14 }}><Cursor /></div>
+              )}
+
+              {/* Para 1 */}
+              {p1c > 0 && (
+                <div style={{ fontSize:15, color:c.text2, lineHeight:'1.75', marginBottom:14 }}>
+                  {p1W.slice(0, p1c).join(' ')}
+                  {phase === 2 && <Cursor />}
+                </div>
+              )}
+              {phase === 2 && p1c >= p1W.length && p2c === 0 && (
+                <div style={{ fontSize:15, lineHeight:'1.75' }}><Cursor /></div>
+              )}
+
+              {/* Para 2 */}
+              {p2c > 0 && (
+                <div style={{ fontSize:15, color:c.text2, lineHeight:'1.75' }}>
+                  {p2W.slice(0, p2c).join(' ')}
+                  {phase === 3 && <Cursor />}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Situation cards */}
+          {showCards && (
+            <div style={{ marginLeft:56, display:'flex', gap:12, marginBottom:28 }}>
+              {SITUATIONS.map((s, i) => (
+                <div key={s.id} style={{
+                  flex:1, padding:'14px 16px', borderRadius:12,
+                  background:c.surface, border:`1px solid ${c.border}`,
+                  boxShadow:'0px 4px 16px -8px rgba(61,58,180,0.12), 0px 0px 1px 0px rgba(61,58,180,0.3)',
+                  cursor:'pointer',
+                  animation:`fadeUp 0.42s ease ${i * 0.1}s both`,
+                }}>
+                  <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:8 }}>
+                    <div style={{ width:28, height:28, borderRadius:7, background:s.bg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                      <MI name={s.icon} size={14} color={s.color} />
+                    </div>
+                    <div style={{ fontSize:13, fontWeight:600, color:c.text1, display:'flex', alignItems:'center', gap:6 }}>
+                      {s.label}
+                      <span style={{ width:5, height:5, borderRadius:'50%', background:s.color, display:'inline-block', animation:'pulse 2s ease-in-out infinite', flexShrink:0 }} />
+                    </div>
+                  </div>
+                  <div style={{ fontSize:12, color:c.text3, marginBottom:5 }}>{s.sub}</div>
+                  <div style={{ fontSize:11, color:c.text4, fontWeight:500 }}>{s.stat}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Suggested prompts */}
+          {showPrompts && (
+            <div style={{ marginLeft:56, display:'flex', flexWrap:'wrap', gap:8, animation:'fadeUp 0.4s ease' }}>
+              {PROMPTS.map((p, i) => (
+                <button
+                  key={p}
+                  onClick={() => setInputVal(p)}
+                  style={{
+                    padding:'8px 15px', borderRadius:99,
+                    background:c.surface, border:`1px solid ${c.border}`,
+                    fontSize:13, fontWeight:500, color:c.text2,
+                    cursor:'pointer', fontFamily:"'Inter',sans-serif",
+                    boxShadow:'0px 1px 3px rgba(61,58,180,0.07)',
+                    transition:'all 0.12s',
+                    animation:`fadeUp 0.38s ease ${i * 0.07}s both`,
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.background = c.primaryLight; e.currentTarget.style.borderColor = c.primaryMid; e.currentTarget.style.color = c.primary; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = c.surface; e.currentTarget.style.borderColor = c.border; e.currentTarget.style.color = c.text2; }}
+                >{p}</button>
+              ))}
+            </div>
+          )}
+
+        </div>
+      </div>
+
+      {/* Chat input — always pinned to bottom */}
+      <div style={{ flexShrink:0, width:'100%', maxWidth:960, margin:'0 auto', padding:'0 64px 32px' }}>
+        <div style={{
+          background:c.surface, border:`1px solid ${c.border}`,
+          borderRadius:16, overflow:'hidden',
+          boxShadow:'0px 4px 20px -8px rgba(61,58,180,0.1), 0px 0px 1px 0px rgba(61,58,180,0.18)',
+        }}>
+          {/* Text input */}
+          <div style={{ padding:'16px 20px 10px' }}>
+            <input
+              value={inputVal}
+              onChange={e => setInputVal(e.target.value)}
+              placeholder="Type a question to ask our intelligent AI"
+              style={{ width:'100%', border:'none', outline:'none', fontSize:14, color:c.text1, background:'transparent', fontFamily:"'Inter',sans-serif" }}
+            />
+          </div>
+          {/* Toolbar row */}
+          <div style={{ padding:'6px 14px 12px', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+            {/* Left actions */}
+            <div style={{ display:'flex', alignItems:'center', gap:2 }}>
+              {[
+                { icon:'attach_file', label:'Attach' },
+                { icon:'auto_awesome', label:'Prompts' },
+                { icon:'close', label:'Polish' },
+              ].map(({ icon, label }) => (
+                <button key={label} style={{
+                  display:'flex', alignItems:'center', gap:5,
+                  padding:'5px 10px', borderRadius:8,
+                  border:'none', background:'none', cursor:'pointer',
+                  fontSize:12, color:c.text3, fontFamily:"'Inter',sans-serif",
+                  transition:'color 0.12s',
+                }}
+                onMouseEnter={e => e.currentTarget.style.color = c.text1}
+                onMouseLeave={e => e.currentTarget.style.color = c.text3}
+                >
+                  <MI name={icon} size={14} color="currentColor" />
+                  {label}
+                </button>
+              ))}
+            </div>
+            {/* Right: mic + send */}
+            <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+              <button style={{
+                width:32, height:32, borderRadius:'50%',
+                border:`1px solid ${c.border}`, background:'none',
+                cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center',
+              }}>
+                <MI name="mic" size={15} color={c.text3} />
+              </button>
+              <button style={{
+                width:32, height:32, borderRadius:'50%', border:'none',
+                background: inputVal ? c.primary : '#d1d5db',
+                cursor: inputVal ? 'pointer' : 'default',
+                display:'flex', alignItems:'center', justifyContent:'center',
+                transition:'background 0.15s',
+              }}>
+                <MI name="arrow_upward" size={16} color="#fff" />
+              </button>
+            </div>
+          </div>
+        </div>
+        <div style={{ textAlign:'center', fontSize:11, color:c.text4, marginTop:10 }}>
+          Mo can make mistakes. Verify important decisions with your data.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Agent Panel (right rail on Workflows tab) ─────────────────────────────────
+function AgentPanel() {
+  const totalAgents = Object.values(ACTIVE_WF_DETAIL).reduce((s, d) => s + d.agents, 0);
+
+  const CARDS = [
+    {
+      id:'w1', name:'Port Congestion Agent',
+      task:'Shifting upcoming Europe-bound bookings via Antwerp',
+      context:'Rotterdam dwell at 8.2 days — 510 TEU of upcoming departures reallocated to Antwerp at +$210/TEU, saving 4.5 days per booking.',
+      action:'Monitoring Hamburg + Bremerhaven for overflow capacity',
+      actionDesc:'Checking slot availability across 3 carriers for Jun–Jul window.',
+      system:'Carrier', time:'May 7 · 08:09 am',
+    },
+    {
+      id:'w2', name:'Strike Response Agent',
+      task:'Finding contingency routing via Singapore',
+      context:'Colombo strike since 03:40 am — MSC RITA confirmed, 240 TEU rebooking in progress.',
+      action:'Awaiting MSC booking confirmation for Singapore loop',
+      actionDesc:'Monitoring Colombo strike for resolution. 4 shipments pending.',
+      system:'Carrier', time:'May 7 · 05:10 am',
+    },
+    {
+      id:'w3', name:'Cape Route Monitor',
+      task:'Monitoring Cape vs Suez differential',
+      context:'Suez risk elevated — Cape differential at +$380/TEU vs Suez, +14 transit days.',
+      action:'Tracking Jun–Jul slot availability across 3 carriers',
+      actionDesc:'Will flag if Cape capacity tightens for Asia–Europe lanes.',
+      system:'Routes', time:'May 7 · 07:52 am',
+    },
+    {
+      id:'w4', name:'Canal Capacity Watch',
+      task:'Tracking Panama Canal restrictions',
+      context:'Gatun Lake at 26.4m — Neopanamax slots reduced 20% through June.',
+      action:'Evaluating Suez Canal alternative for LA → Hamburg',
+      actionDesc:'Cost modelling in progress for 2 transpacific lanes.',
+      system:'Routes', time:'May 7 · 09:01 am',
+    },
+  ];
+
+  // Half-circle CSS spinner
+  const Spinner = () => (
+    <div style={{
+      width:18, height:18, borderRadius:'50%', flexShrink:0, marginTop:1,
+      border:'2.5px solid #dde0fb', borderTopColor:c.primary,
+      animation:'spin 0.85s linear infinite',
+    }} />
+  );
+
+  return (
+    <div style={{
+      width:360, flexShrink:0, borderLeft:`1px solid ${c.border}`,
+      background:'#F4F5FB', display:'flex', flexDirection:'column', overflow:'hidden',
+      alignSelf:'stretch',
+    }}>
+      <div style={{ flex:1, overflowY:'auto', padding:'28px 16px 40px' }}>
+
+        {/* ── Title */}
+        <div style={{
+          fontSize:22, fontWeight:700, letterSpacing:'-0.02em', marginBottom:20,
+          background:'linear-gradient(90deg, #F472B6 0%, #A855F7 60%)',
+          WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent',
+          display:'inline-flex', alignItems:'center', gap:6,
+        }}>
+          ✦ Action panel
+        </div>
+
+        {/* ── Stats card */}
+        <div style={{
+          background:'#fff', borderRadius:16, border:`1px solid ${c.border}`,
+          display:'grid', gridTemplateColumns:'1fr 1fr', marginBottom:24,
+          overflow:'hidden', boxShadow:'0 1px 4px rgba(0,0,0,0.04)',
+        }}>
+          <div style={{ padding:'16px 18px', borderRight:`1px solid ${c.border}` }}>
+            <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:10 }}>
+              <MI name="headphones" size={14} color={c.primary} />
+              <span style={{ fontSize:12, fontWeight:600, color:c.primary }}>Active agents</span>
+            </div>
+            <div style={{ fontSize:30, fontWeight:700, color:c.text1, lineHeight:1, marginBottom:5 }}>{totalAgents}</div>
+            <div style={{ fontSize:11, color:c.text4 }}>Currently running</div>
+          </div>
+          <div style={{ padding:'16px 18px' }}>
+            <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:10 }}>
+              <MI name="notifications" size={14} color={c.primary} />
+              <span style={{ fontSize:12, fontWeight:600, color:c.primary }}>Alerts</span>
+            </div>
+            <div style={{ fontSize:30, fontWeight:700, color:c.text1, lineHeight:1, marginBottom:5 }}>1</div>
+            <div style={{ fontSize:11, color:c.text4 }}>Action needs attention</div>
+          </div>
+        </div>
+
+        {/* ── Section label */}
+        <div style={{ fontSize:15, fontWeight:700, color:c.text1, marginBottom:14, letterSpacing:'-0.01em' }}>
+          Active agents
+        </div>
+
+        {/* ── Agent cards */}
+        <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+          {CARDS.map((agent, i) => (
+            <div key={agent.id} style={{
+              background:'#fff', borderRadius:16, border:`1px solid ${c.border}`,
+              overflow:'hidden', boxShadow:'0 1px 6px rgba(0,0,0,0.05)',
+              animation:`fadeUp 0.35s ease ${i * 0.07}s both`,
+            }}>
+              <div style={{ padding:'16px' }}>
+                {/* Name + green dot */}
+                <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:10 }}>
+                  <span style={{
+                    width:8, height:8, borderRadius:'50%', background:c.success,
+                    display:'inline-block', flexShrink:0,
+                    boxShadow:`0 0 0 2.5px ${c.successLight}`,
+                    animation:'pulse 2s ease-in-out infinite',
+                  }} />
+                  <span style={{ fontSize:13, fontWeight:700, color:c.text1 }}>{agent.name}</span>
+                </div>
+
+                {/* Task pill */}
+                <div style={{ marginBottom:10 }}>
+                  <span style={{
+                    fontSize:11, fontWeight:500, color:c.text3,
+                    border:`1px solid ${c.borderMd}`, borderRadius:99,
+                    padding:'4px 11px', display:'inline-block',
+                  }}>{agent.task}</span>
+                </div>
+
+                {/* Context */}
+                <div style={{ fontSize:12, color:c.text3, lineHeight:'1.6', marginBottom:14 }}>
+                  {agent.context}
+                </div>
+
+                {/* Divider */}
+                <div style={{ height:1, background:c.border, marginBottom:14 }} />
+
+                {/* In-progress action */}
+                <div style={{ display:'flex', gap:10, alignItems:'flex-start', marginBottom:10 }}>
+                  <Spinner />
+                  <div style={{ flex:1 }}>
+                    <div style={{ fontSize:12, fontWeight:700, color:c.text1, lineHeight:'1.45', marginBottom:4 }}>
+                      {agent.action}
+                    </div>
+                    <div style={{ fontSize:11, color:c.text3, lineHeight:'1.5' }}>{agent.actionDesc}</div>
+                    <div style={{ fontSize:10, color:c.text4, marginTop:6 }}>{agent.system} · {agent.time}</div>
+                  </div>
+                </div>
+
+                {/* See more */}
+                <button style={{
+                  background:'none', border:'none', cursor:'pointer', padding:0,
+                  fontSize:12, fontWeight:600, color:c.primary,
+                  fontFamily:"'Inter',sans-serif",
+                  display:'flex', alignItems:'center', gap:3,
+                }}>See more →</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Agent Brief (narrative brief — greeting + paragraphs + situation cards) ───
+function AgentBrief({ approvedLane }) {
+  const P1 = "Agents handled 7 situations overnight — Felixstowe bookings shifted to Tilbury, Rhine levels normalised, Evergreen flagged for contract review.";
+  const P2 = approvedLane
+    ? "2 still running: Rotterdam congestion and Colombo strike. Booking shift via Antwerp approved — TMS agent is executing."
+    : "2 still running: Rotterdam congestion — bookings shifting to Antwerp. Colombo strike — rebooking via Singapore underway.";
+
+  const situations = [
+    { icon:'anchor',       color:c.primary, bg:'#eef0fe', label:'Europe congestion',   sub:'Upcoming bookings shifting to Antwerp', meta:'510 TEU · 5 agents' },
+    { icon:'warning_amber',color:'#D97706', bg:'#FEF3C7', label:'Colombo port strike',  sub:'Rebooking via Singapore underway',      meta:'240 TEU · 8 agents' },
+  ];
+
+  return (
+    <div style={{ padding:'32px 32px 0', background:c.bg, animation:'fadeIn 0.4s ease' }}>
+      <div style={{ maxWidth:820, margin:'0 auto' }}>
+
+        {/* Greeting */}
+        <div style={{ fontSize:22, fontWeight:700, color:c.text1, letterSpacing:'-0.025em', lineHeight:1.2, marginBottom:18 }}>
+          Good morning Bhavita,
+        </div>
+
+        {/* Narrative paragraph */}
+        <div style={{ fontSize:15, color:c.text2, lineHeight:'1.75', marginBottom:24 }}>
+          {P1}
+        </div>
+
+
+      </div>
+    </div>
+  );
+}
+
+// ── Dashboard (single view — brief + workflows) ───────────────────────────────
+function Dashboard({ approvedLane }) {
+  const [search, setSearch]     = useState('');
+  const [filter, setFilter]     = useState('All');
+  const [drawerWf, setDrawerWf] = useState(null);
+
+  const today = new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+
+  const prioritySorted = useMemo(() => [...ALL_WORKFLOWS].sort((a, b) => {
+    const score = w => w.status === 'active' && w.type === 'Agent-spawned' ? 0
+                     : w.status === 'active' ? 1 : 2;
+    if (score(a) !== score(b)) return score(a) - score(b);
+    if (a.status === 'active') return b.actions - a.actions;
+    return 0;
+  }), []);
+
+  const filtered = useMemo(() => prioritySorted.filter(wf => {
+    const q = search.toLowerCase();
+    const matchSearch = !search || wf.name.toLowerCase().includes(q) || wf.triggered.toLowerCase().includes(q);
+    const matchFilter = filter === 'All'
+      || (filter === 'Active'        && wf.status === 'active')
+      || (filter === 'Completed'     && wf.status === 'completed')
+      || (filter === 'Agent-spawned' && wf.type   === 'Agent-spawned')
+      || (filter === 'Always-on'     && wf.type   === 'Always-on');
+    return matchSearch && matchFilter;
+  }), [search, filter, prioritySorted]);
+
+  return (
+    <div className="db-root" style={{ display:'flex', height:'100vh', width:'100%', background:c.bg, animation:'fadeIn 0.4s ease' }}>
+      {/* Left nav */}
+      <div style={{ width:52, flexShrink:0, height:'100vh', overflow:'hidden' }} dangerouslySetInnerHTML={{ __html:NAV_SVG }} />
+
+      <div style={{ flex:1, display:'flex', flexDirection:'column', minWidth:0, overflow:'hidden' }}>
+
+        {/* Workflow list + Agent panel */}
+        <div style={{ flex:1, display:'flex', minHeight:0, overflow:'hidden' }}>
+
+          {/* Left column: brief + workflow list (scrollable) */}
+          <div style={{ flex:1, overflowY:'auto', minWidth:0 }}>
+
+            {/* Agent brief — inside scroll, looks like a page section */}
+            <AgentBrief approvedLane={approvedLane} />
+
+            {/* Workflow list */}
+            <div style={{ padding:'24px 32px' }}>
+            <div style={{ maxWidth:820, margin:'0 auto' }}>
+
+              {/* Search + filter */}
+              <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:16, animation:'fadeUp 0.35s ease' }}>
+                <div style={{ display:'flex', alignItems:'center', gap:8, background:c.surface, border:`1px solid ${c.border}`, borderRadius:8, padding:'8px 14px', flex:1, maxWidth:340 }}>
+                  <MI name="search" size={15} color={c.text4} />
+                  <input
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    placeholder="Search workflows…"
+                    style={{ border:'none', outline:'none', fontSize:13, color:c.text1, background:'transparent', width:'100%', fontFamily:"'Inter',sans-serif" }}
+                  />
+                  {search && (
+                    <button onClick={() => setSearch('')} style={{ background:'none', border:'none', cursor:'pointer', color:c.text4, lineHeight:1, padding:0 }}>
+                      <MI name="close" size={14} color={c.text4} />
+                    </button>
+                  )}
+                </div>
+                <div style={{ display:'flex', gap:6 }}>
+                  {['All','Active','Completed','Agent-spawned','Always-on'].map(f => (
+                    <button key={f} onClick={() => setFilter(f)} style={{
+                      height:34, padding:'0 12px',
+                      background: filter===f ? c.primary : c.surface,
+                      color:      filter===f ? '#fff'     : c.text3,
+                      border:     `1px solid ${filter===f ? c.primary : c.border}`,
+                      borderRadius:99, cursor:'pointer', fontSize:11, fontWeight:600,
+                      fontFamily:"'Inter',sans-serif", transition:'all 0.15s',
+                      boxShadow: filter===f ? '0px 2px 8px rgba(61,58,180,0.25)' : 'none',
+                    }}>{f}</button>
+                  ))}
+                </div>
+                <span style={{ marginLeft:'auto', fontSize:12, color:c.text4, flexShrink:0 }}>{filtered.length} workflow{filtered.length !== 1 ? 's' : ''}</span>
+              </div>
+
+              {/* Workflow cards */}
+              <div style={{ display:'flex', flexDirection:'column', gap:16, marginBottom:48, animation:'fadeUp 0.4s ease' }}>
+                {filtered.length === 0
+                  ? <div style={{ padding:48, textAlign:'center', color:c.text4, fontSize:13, background:c.surface, borderRadius:12 }}>No workflows match your search</div>
+                  : filtered.map(wf => <WorkflowRow key={wf.id} wf={wf} onOpenDrawer={setDrawerWf} />)
+                }
+              </div>
+
+            </div>
+            </div>
+          </div>
+
+          {/* Agent panel — full height from top bar */}
+          <AgentPanel />
+        </div>
+
+      </div>
+      {drawerWf && <WorkflowDrawer wf={drawerWf} onClose={() => setDrawerWf(null)} />}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROOT APP
+// ─────────────────────────────────────────────────────────────────────────────
+function App() {
+  const [screen, setScreen] = useState('email'); // email | decision | dashboard
+  const [approved, setApproved] = useState(false);
+
+  return (
+    <div style={{ height:'100vh', position:'relative' }}>
+      {screen === 'email' && (
+        <EmailScreen onCTA={() => setScreen('decision')} />
+      )}
+      {screen === 'decision' && (
+        <>
+          <div style={{ filter:'blur(3px)', pointerEvents:'none', opacity:0.4, height:'100vh', overflow:'hidden' }}>
+            <Dashboard approvedLane={false} />
+          </div>
+          <DecisionModal
+            onApprove={() => { setApproved(true); setScreen('dashboard'); }}
+            onClose={() => setScreen('email')}
+          />
+        </>
+      )}
+      {screen === 'dashboard' && (
+        <Dashboard approvedLane={approved} />
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
